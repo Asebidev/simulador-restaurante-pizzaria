@@ -6,6 +6,7 @@ import { EtapaPreparo } from './EtapaPreparo';
 export class Pedido {
     private etapaAtualIndex: number = 0;
     private instanteEntradaFila: number = 0;
+    private instantePratoPronto: number = 0;
 
     constructor(
         public readonly id: number,
@@ -36,5 +37,13 @@ export class Pedido {
 
     public getInstanteEntradaFila(): number {
         return this.instanteEntradaFila;
+    }
+
+    public registrarPratoPronto(instanteAtual: number): void {
+        this.instantePratoPronto = instanteAtual;
+    }
+
+    public getInstantePratoPronto(): number {
+        return this.instantePratoPronto;
     }
 }
