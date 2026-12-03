@@ -1,4 +1,5 @@
 import { MaquinaEventos } from '../motor/MaquinaEventos';
+import { ContextoSimulacao } from '../motor/ContextoSimulacao';
 import { Restaurante } from '../dominio/Restaurante';
 
 export abstract class Evento {
@@ -12,14 +13,19 @@ export abstract class Evento {
     // Representa o restaurante onde o evento acontece.
     protected restaurante: Restaurante;
 
+    // Configuração, gerador aleatório e cardápio.
+    protected contexto: ContextoSimulacao;
+
     constructor(
         tempoEvento: number,
         maquina: MaquinaEventos,
-        restaurante: Restaurante
+        restaurante: Restaurante,
+        contexto: ContextoSimulacao
     ) {
         this.tempoEvento = tempoEvento;
         this.maquina = maquina;
         this.restaurante = restaurante;
+        this.contexto = contexto;
     }
 
     // Retorna o momento programado para o evento.
