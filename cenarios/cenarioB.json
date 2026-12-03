@@ -1,0 +1,171 @@
+{
+  "semente": 12345,
+  "tempoSimulacaoMinutos": 360,
+  "salao": {
+    "quantidadeMesas": 20
+  },
+  "equipe": {
+    "quantidadeGarcons": 5,
+    "tempoAnotarPedidoMinutos": 1.5,
+    "tempoLevarPratoMinutos": 1.0,
+    "tempoCobrarContaMinutos": 2.0
+  },
+  "clientes": {
+    "taxaChegadaPorHora": 20.0,
+    "tempoDecisaoMinimoMinutos": 2.0,
+    "tempoDecisaoMaximoMinutos": 5.0,
+    "intervaloTentativaGarcomMinutos": 0.5,
+    "maxTentativasPedidoAntesDesistir": 4,
+    "maxTentativasContaAntesIrritar": 5,
+    "tempoConsumoMinimoMinutos": 15.0,
+    "tempoConsumoMaximoMinutos": 30.0
+  },
+  "cozinha": {
+    "estacoes": [
+      {
+        "id": "corte",
+        "nome": "Balcão de Corte",
+        "vagas": 2
+      },
+      {
+        "id": "churrasqueira",
+        "nome": "Churrasqueira / Grelha",
+        "vagas": 3
+      },
+      {
+        "id": "panelas",
+        "nome": "Panelas / Fogão",
+        "vagas": 3
+      },
+      {
+        "id": "montagem",
+        "nome": "Balcão de Montagem",
+        "vagas": 2
+      }
+    ]
+  },
+  "cardapio": [
+    {
+      "id": "picanha",
+      "nome": "Picanha Nobre com Acompanhamentos",
+      "probabilidade": 0.25,
+      "etapas": [
+        {
+          "estacaoId": "corte",
+          "duracaoMinutos": 3.0
+        },
+        {
+          "estacaoId": "churrasqueira",
+          "duracaoMinutos": 12.0
+        },
+        {
+          "estacaoId": "panelas",
+          "duracaoMinutos": 4.0
+        },
+        {
+          "estacaoId": "montagem",
+          "duracaoMinutos": 2.0
+        }
+      ]
+    },
+    {
+      "id": "massa",
+      "nome": "Fettuccine com Molho Artesanal",
+      "probabilidade": 0.2,
+      "etapas": [
+        {
+          "estacaoId": "corte",
+          "duracaoMinutos": 2.0
+        },
+        {
+          "estacaoId": "panelas",
+          "duracaoMinutos": 10.0
+        },
+        {
+          "estacaoId": "montagem",
+          "duracaoMinutos": 2.0
+        }
+      ]
+    },
+    {
+      "id": "hamburguer",
+      "nome": "Hambúrguer Gourmet com Fritas",
+      "probabilidade": 0.2,
+      "etapas": [
+        {
+          "estacaoId": "corte",
+          "duracaoMinutos": 2.0
+        },
+        {
+          "estacaoId": "churrasqueira",
+          "duracaoMinutos": 7.0
+        },
+        {
+          "estacaoId": "montagem",
+          "duracaoMinutos": 3.0
+        }
+      ]
+    },
+    {
+      "id": "risoto",
+      "nome": "Risoto de Filé Mignon",
+      "probabilidade": 0.15,
+      "etapas": [
+        {
+          "estacaoId": "corte",
+          "duracaoMinutos": 4.0
+        },
+        {
+          "estacaoId": "panelas",
+          "duracaoMinutos": 14.0
+        },
+        {
+          "estacaoId": "churrasqueira",
+          "duracaoMinutos": 4.0
+        },
+        {
+          "estacaoId": "montagem",
+          "duracaoMinutos": 2.0
+        }
+      ]
+    },
+    {
+      "id": "salada",
+      "nome": "Salada Caesar com Frango Grelhado",
+      "probabilidade": 0.1,
+      "etapas": [
+        {
+          "estacaoId": "corte",
+          "duracaoMinutos": 5.0
+        },
+        {
+          "estacaoId": "churrasqueira",
+          "duracaoMinutos": 6.0
+        },
+        {
+          "estacaoId": "montagem",
+          "duracaoMinutos": 3.0
+        }
+      ]
+    },
+    {
+      "id": "peixe",
+      "nome": "Moqueca de Peixe com Pirão",
+      "probabilidade": 0.1,
+      "etapas": [
+        {
+          "estacaoId": "corte",
+          "duracaoMinutos": 4.0
+        },
+        {
+          "estacaoId": "panelas",
+          "duracaoMinutos": 15.0
+        },
+        {
+          "estacaoId": "montagem",
+          "duracaoMinutos": 2.0
+        }
+      ]
+    }
+  ]
+}
