@@ -1,6 +1,31 @@
-// Ponto de entrada do simulador
+// Ponto de entrada do simulador (roda pelo terminal, sem tela).
+//
+// Como usar:
+//   npm start                             -> usa configuracao.json
+//   npm start -- cenarios/cenarioA.json   -> usa outro arquivo
 import { Simulador } from './motor/Simulador';
+import { CarregadorConfiguracao } from './config/CarregadorConfiguracao';
+import { Configuracao } from './config/Configuracao';
+
+let caminho = process.argv[2] ?? 'configuracao.json';
 
 console.log("Iniciando SimulaRest...");
-// const simulador = new Simulador('configuracao.json');
-// simulador.executar();
+console.log(`Configuração: ${caminho}`);
+
+// Se a configuração estiver errada, o programa para logo aqui.
+let configuracao: Configuracao;
+
+try {
+    configuracao = CarregadorConfiguracao.carregar(caminho);
+} catch (erro) {
+    let mensagem = erro instanceof Error ? erro.message : String(erro);
+    console.error(`Erro na configuração: ${mensagem}`);
+    process.exit(1);
+}
+
+let simulador = new Simulador(configuracao);
+// Aqui a Pessoa 4 vai registrar o ColetorMetricas:
+// simulador.adicionarObservador(new ColetorMetricas(simulador.getRestaurante()));
+simulador.executar();
+
+console.log("Simulação concluída.");
