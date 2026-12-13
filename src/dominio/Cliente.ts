@@ -8,10 +8,13 @@ export class Cliente {
 
     public readonly id: number;
     public readonly instanteChegada: number;
+    // Número que define o sorteio do tempo de consumo deste cliente.
+    public readonly sementeConsumo: number;
 
-    constructor(id: number, instanteChegada: number) {
+    constructor(id: number, instanteChegada: number, sementeConsumo: number) {
         this.id = id;
         this.instanteChegada = instanteChegada;
+        this.sementeConsumo = sementeConsumo;
     }
 
     public getEstado(): EstadoCliente {

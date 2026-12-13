@@ -22,6 +22,11 @@ export class Salao {
         return null;
     }
 
+    // Cópia da lista: quem está fora não consegue mexer nas mesas do salão.
+    public getMesas(): Mesa[] {
+        return this.mesas.slice();
+    }
+
     public getQuantidadeMesas(): number {
         return this.mesas.length;
     }

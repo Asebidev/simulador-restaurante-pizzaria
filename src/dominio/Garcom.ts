@@ -28,4 +28,12 @@ export class Garcom {
     public getTempoTotalOcupado(): number {
         return this.tempoTotalOcupado;
     }
+
+    // Tempo ocupado até um instante, contando a tarefa que ainda está em andamento.
+    public getTempoOcupadoAte(instanteAtual: number): number {
+        if (this.livre) {
+            return this.tempoTotalOcupado;
+        }
+        return this.tempoTotalOcupado + (instanteAtual - this.inicioTarefa);
+    }
 }
