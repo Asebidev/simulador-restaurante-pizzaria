@@ -19,6 +19,8 @@ export interface PratoConfig {
 }
 
 export interface Configuracao {
+    // Semente do gerador aleatório (opcional; sem ela o Simulador usa 12345).
+    semente?: number;
     tempoSimulacaoMinutos: number;
     salao: {
         quantidadeMesas: number;

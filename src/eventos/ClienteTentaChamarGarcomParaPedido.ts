@@ -47,7 +47,9 @@ export class ClienteTentaChamarGarcomParaPedido extends Evento {
         // Não tinha garçom livre: conta a tentativa e decide se desiste.
         const tentativas = this.cliente.incrementarTentativa();
 
-        if (tentativas >= config.clientes.maxTentativasPedidoAntesDesistir) {
+        const paciencia = config.clientes.maxTentativasPedidoAntesDesistir;
+
+        if (tentativas >= paciencia) {
             this.cliente.desistiu = true;
             this.cliente.mudarEstado(EstadoCliente.finalizado);
             this.mesa.liberar();

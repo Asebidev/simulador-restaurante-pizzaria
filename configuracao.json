@@ -24,22 +24,22 @@
     "estacoes": [
       {
         "id": "corte",
-        "nome": "Balcão de Corte",
+        "nome": "Bancada de massa",
         "vagas": 2
       },
       {
         "id": "churrasqueira",
-        "nome": "Churrasqueira / Grelha",
+        "nome": "Forno a lenha",
         "vagas": 4
       },
       {
         "id": "panelas",
-        "nome": "Panelas / Fogão",
+        "nome": "Fogão de molho",
         "vagas": 3
       },
       {
         "id": "montagem",
-        "nome": "Balcão de Montagem",
+        "nome": "Montagem",
         "vagas": 2
       }
     ]
@@ -47,7 +47,7 @@
   "cardapio": [
     {
       "id": "picanha",
-      "nome": "Picanha Nobre com Acompanhamentos",
+      "nome": "Pizza de Picanha",
       "probabilidade": 0.25,
       "etapas": [
         {
@@ -70,7 +70,7 @@
     },
     {
       "id": "massa",
-      "nome": "Fettuccine com Molho Artesanal",
+      "nome": "Pizza Alfredo ao Molho Artesanal",
       "probabilidade": 0.2,
       "etapas": [
         {
@@ -89,7 +89,7 @@
     },
     {
       "id": "hamburguer",
-      "nome": "Hambúrguer Gourmet com Fritas",
+      "nome": "Pizza Cheeseburger com Fritas",
       "probabilidade": 0.2,
       "etapas": [
         {
@@ -108,7 +108,7 @@
     },
     {
       "id": "risoto",
-      "nome": "Risoto de Filé Mignon",
+      "nome": "Pizza de Filé Mignon",
       "probabilidade": 0.15,
       "etapas": [
         {
@@ -131,7 +131,7 @@
     },
     {
       "id": "salada",
-      "nome": "Salada Caesar com Frango Grelhado",
+      "nome": "Pizza Caesar com Frango Grelhado",
       "probabilidade": 0.1,
       "etapas": [
         {
@@ -150,7 +150,7 @@
     },
     {
       "id": "peixe",
-      "nome": "Moqueca de Peixe com Pirão",
+      "nome": "Pizza de Moqueca de Peixe",
       "probabilidade": 0.1,
       "etapas": [
         {

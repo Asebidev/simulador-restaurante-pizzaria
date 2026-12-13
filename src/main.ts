@@ -6,6 +6,7 @@
 import { Simulador } from './motor/Simulador';
 import { CarregadorConfiguracao } from './config/CarregadorConfiguracao';
 import { Configuracao } from './config/Configuracao';
+import { ColetorMetricas } from './metricas/ColetorMetricas';
 
 let caminho = process.argv[2] ?? 'configuracao.json';
 
@@ -24,8 +25,9 @@ try {
 }
 
 let simulador = new Simulador(configuracao);
-// Aqui a Pessoa 4 vai registrar o ColetorMetricas:
-// simulador.adicionarObservador(new ColetorMetricas(simulador.getRestaurante()));
+let coletor = new ColetorMetricas(simulador.getRestaurante());
+simulador.adicionarObservador(coletor);
 simulador.executar();
 
 console.log("Simulação concluída.");
+console.log(coletor.gerarRelatorio().formatar());

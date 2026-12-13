@@ -16,16 +16,23 @@ import { EtapaPreparo } from '../dominio/EtapaPreparo';
 
 // Monta o restaurante a partir da configuração, roda a simulação e avisa os observadores.
 export class Simulador {
+    private static readonly SEMENTE_PADRAO = 12345;
+
     private maquina: MaquinaEventos;
     private restaurante: Restaurante;
     private contexto: ContextoSimulacao;
     private observadores: IObservadorSimulacao[] = [];
+    private iniciada: boolean = false;
+    private finalizada: boolean = false;
+    public readonly semente: number;
 
-    constructor(configuracao: Configuracao) {
+    // A semente vem, nesta ordem: do parâmetro, do JSON ou do valor padrão.
+    constructor(configuracao: Configuracao, semente?: number) {
+        this.semente = semente ?? configuracao.semente ?? Simulador.SEMENTE_PADRAO;
         this.maquina = new MaquinaEventos();
         this.restaurante = this.montarRestaurante(configuracao);
 
-        let aleatorio = new GeradorCongruencial(12345);
+        let aleatorio = new GeradorCongruencial(this.semente);
         let cardapio = this.montarCardapio(configuracao);
         this.contexto = new ContextoSimulacao(configuracao, aleatorio, cardapio);
     }
@@ -35,8 +42,14 @@ export class Simulador {
         this.observadores.push(observador);
     }
 
-    public executar(): void {
-        // Agenda a primeira chegada. As próximas são agendadas pela própria ChegadaCliente.
+    // Agenda a primeira chegada. As próximas são agendadas pela própria ChegadaCliente.
+    // Pode ser chamado mais de uma vez: só a primeira tem efeito.
+    public iniciar(): void {
+        if (this.iniciada) {
+            return;
+        }
+        this.iniciada = true;
+
         let primeiraChegada = new ChegadaCliente(
             this.contexto.sortearIntervaloEntreChegadas(),
             this.maquina,
@@ -44,17 +57,45 @@ export class Simulador {
             this.contexto
         );
         this.maquina.adicionarEvento(primeiraChegada);
+    }
 
-        // Roda até a fila de eventos esvaziar.
-        let evento = this.maquina.processarProximoEvento();
+    // Processa todos os eventos que acontecem até o instante informado (inclusive).
+    // A tela usa isto para andar com o relógio aos poucos; o terminal usa o executar().
+    public avancarAte(instante: number): void {
+        this.iniciar();
 
-        while (evento !== null) {
-            this.avisarEventoOcorrido(evento);
-            evento = this.maquina.processarProximoEvento();
+        let proximo = this.maquina.getTempoProximoEvento();
+
+        while (proximo !== null && proximo <= instante) {
+            let evento = this.maquina.processarProximoEvento();
+            if (evento !== null) {
+                this.avisarEventoOcorrido(evento);
+            }
+            proximo = this.maquina.getTempoProximoEvento();
         }
 
-        this.maquina.encerrar();
-        this.avisarFimDaSimulacao();
+        // Fila vazia: ninguém mais chega e todos os clientes já saíram.
+        if (proximo === null) {
+            this.finalizar();
+        }
+    }
+
+    // Roda até a fila de eventos esvaziar.
+    public executar(): void {
+        this.avancarAte(Infinity);
+    }
+
+    public terminou(): boolean {
+        return this.finalizada;
+    }
+
+    public getTempoAtual(): number {
+        return this.maquina.getTempoAtual();
+    }
+
+    // Eventos agendados (cópia, só para leitura). A tela usa para saber o que cada garçom está fazendo.
+    public getEventosPendentes(): Evento[] {
+        return this.maquina.getEventosPendentes();
     }
 
     public getRestaurante(): Restaurante {
@@ -63,6 +104,15 @@ export class Simulador {
 
     public getConfiguracao(): Configuracao {
         return this.contexto.configuracao;
+    }
+
+    private finalizar(): void {
+        if (this.finalizada) {
+            return;
+        }
+        this.finalizada = true;
+        this.maquina.encerrar();
+        this.avisarFimDaSimulacao();
     }
 
     private avisarEventoOcorrido(evento: Evento): void {
