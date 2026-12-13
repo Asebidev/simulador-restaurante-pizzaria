@@ -1238,6 +1238,7 @@ var SimulaRestNucleo = (() => {
       if (!c.salao || !c.equipe || !c.clientes || !c.cozinha || !c.cardapio) {
         throw new Error("Faltam se\xE7\xF5es no JSON: salao, equipe, clientes, cozinha e cardapio s\xE3o obrigat\xF3rias.");
       }
+      _CarregadorConfiguracao.exigirInteiro(c.semente, "semente", 1, 2147483646);
       _CarregadorConfiguracao.exigirPositivo(c.tempoSimulacaoMinutos, "tempoSimulacaoMinutos");
       _CarregadorConfiguracao.exigirInteiro(c.salao.quantidadeMesas, "salao.quantidadeMesas", 1);
       _CarregadorConfiguracao.exigirInteiro(c.equipe.quantidadeGarcons, "equipe.quantidadeGarcons", 1);
@@ -1308,7 +1309,8 @@ var SimulaRestNucleo = (() => {
     }
     static exigirInteiro(valor, nome, minimo, maximo = Infinity) {
       if (!Number.isInteger(valor) || valor < minimo || valor > maximo) {
-        throw new Error(`"${nome}" precisa ser um n\xFAmero inteiro maior ou igual a ${minimo}.`);
+        const faixa = maximo === Infinity ? `maior ou igual a ${minimo}` : `entre ${minimo} e ${maximo}`;
+        throw new Error(`"${nome}" precisa ser um n\xFAmero inteiro ${faixa}.`);
       }
     }
   };
