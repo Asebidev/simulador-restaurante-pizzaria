@@ -38,6 +38,8 @@ export class CarregadorConfiguracao {
         }
 
         // Valores simples
+        // A semente alimenta o gerador aleatório (mesma semente = mesmos resultados).
+        CarregadorConfiguracao.exigirInteiro(c.semente, 'semente', 1, 2147483646);
         CarregadorConfiguracao.exigirPositivo(c.tempoSimulacaoMinutos, 'tempoSimulacaoMinutos');
 
         CarregadorConfiguracao.exigirInteiro(c.salao.quantidadeMesas, 'salao.quantidadeMesas', 1);
@@ -129,7 +131,10 @@ export class CarregadorConfiguracao {
 
     private static exigirInteiro(valor: number, nome: string, minimo: number, maximo: number = Infinity): void {
         if (!Number.isInteger(valor) || valor < minimo || valor > maximo) {
-            throw new Error(`"${nome}" precisa ser um número inteiro maior ou igual a ${minimo}.`);
+            const faixa = maximo === Infinity
+                ? `maior ou igual a ${minimo}`
+                : `entre ${minimo} e ${maximo}`;
+            throw new Error(`"${nome}" precisa ser um número inteiro ${faixa}.`);
         }
     }
 }

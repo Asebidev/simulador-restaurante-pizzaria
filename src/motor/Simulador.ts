@@ -25,7 +25,7 @@ export class Simulador {
         this.maquina = new MaquinaEventos();
         this.restaurante = this.montarRestaurante(configuracao);
 
-        let aleatorio = new GeradorCongruencial(12345);
+        let aleatorio = new GeradorCongruencial(configuracao.semente);
         let cardapio = this.montarCardapio(configuracao);
         this.contexto = new ContextoSimulacao(configuracao, aleatorio, cardapio);
     }
