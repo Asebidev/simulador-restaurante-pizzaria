@@ -39,7 +39,9 @@ export class CarregadorConfiguracao {
 
         // Valores simples
         // A semente alimenta o gerador aleatório (mesma semente = mesmos resultados).
-        CarregadorConfiguracao.exigirInteiro(c.semente, 'semente', 1, 2147483646);
+        if (c.semente !== undefined) {
+            CarregadorConfiguracao.exigirInteiro(c.semente, 'semente', 1, 2147483646);
+        }
         CarregadorConfiguracao.exigirPositivo(c.tempoSimulacaoMinutos, 'tempoSimulacaoMinutos');
 
         CarregadorConfiguracao.exigirInteiro(c.salao.quantidadeMesas, 'salao.quantidadeMesas', 1);

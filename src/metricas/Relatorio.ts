@@ -90,7 +90,7 @@ export class Relatorio {
                 `tempo médio em fila de ${d.estacaoGargalo.tempoMedioEmFila.toFixed(2)} min).`
             );
         } else {
-            linhas.push('Nenhum gargalo crítico: nenhuma estação operou com ocupação próxima de 100%.');
+            linhas.push('Nenhum gargalo: nenhum prato precisou esperar em fila.');
         }
         linhas.push('============================================================');
 

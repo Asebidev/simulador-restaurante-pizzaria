@@ -80,7 +80,7 @@ Ao chegar em `tempoSimulacaoMinutos` param as **chegadas**, mas a simulação co
 
 ## Gargalo crítico
 
-Entre as estações com ocupação de **80% ou mais** (próxima de 100%), é a de maior tempo médio de fila (empate: maior ocupação). Se nenhuma atende, o relatório diz que não há gargalo.
+O gargalo é a estação com o maior tempo médio em fila (empate: maior ocupação). Se nenhum prato esperou em fila, o relatório diz que não há gargalo.
 
 ## Equipe
 
