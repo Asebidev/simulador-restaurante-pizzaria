@@ -33,6 +33,11 @@ export class Cozinha {
         this.pratosProntos.push(pedido);
     }
 
+    // Pratos prontos esperando garçom, do mais antigo para o mais novo (cópia da lista).
+    public getPratosNaBancada(): Pedido[] {
+        return this.pratosProntos.slice();
+    }
+
     public temPratoNaBancada(): boolean {
         return this.pratosProntos.length > 0;
     }

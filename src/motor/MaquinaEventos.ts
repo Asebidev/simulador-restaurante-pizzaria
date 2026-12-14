@@ -79,6 +79,19 @@ export class MaquinaEventos {
         return this.encerrada;
     }
 
+    // Horário do próximo evento da fila (null se não há mais nenhum). Não executa nada.
+    public getTempoProximoEvento(): number | null {
+        if (this.filaEventos.length == 0) {
+            return null;
+        }
+        return this.filaEventos[0].getTempoEvento();
+    }
+
+    // Eventos que ainda vão acontecer, em ordem (cópia da lista, só para leitura).
+    public getEventosPendentes(): Evento[] {
+        return this.filaEventos.slice();
+    }
+
     // Retorna o tempo atual da simulação.
     public getTempoAtual(): number {
         return this.tempoAtual;

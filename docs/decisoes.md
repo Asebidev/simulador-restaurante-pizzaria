@@ -76,6 +76,11 @@ Hoje o construtor é `Evento(timestamp, maquina, restaurante)`. Os eventos preci
 - Commits pequenos, com mensagem curta e clara (ex.: `feat: adiciona fila FIFO na Estacao`).
 - Na integração, cada pessoa explica a sua parte para o grupo. Todos precisam saber explicar qualquer trecho (defesa oral individual).
 
+## Comparação justa entre cenários
+- Prato, tempo de decisão e uma semente de consumo são sorteados para toda chegada, mesmo sem mesa. Com a mesma semente, A e B recebem os mesmos clientes.
+- O tempo de consumo continua sorteado na entrega do prato (seção 4.5), com um gerador iniciado pela semente do cliente.
+- A tem 1 vaga no forno a lenha (churrasqueira no enunciado) e 2 garçons; B tem 3 vagas e 4 garçons. A vaga única explica a espera longa; a falta de garçons explica as desistências (zeradas no B, seção 10.1).
+
 ## Dúvidas para o professor
 - [ ] O cliente que sai irritado conta como "atendido com sucesso"?
 - [ ] Parar as chegadas no fim do tempo e deixar os clientes terminarem (decisão 5) é aceito?

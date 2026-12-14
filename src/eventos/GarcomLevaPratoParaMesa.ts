@@ -27,7 +27,7 @@ export class GarcomLevaPratoParaMesa extends Evento {
 
         cliente.mudarEstado(EstadoCliente.comendo);
 
-        const tempoComer = this.contexto.sortearTempoConsumo();
+        const tempoComer = this.contexto.sortearTempoConsumo(cliente.sementeConsumo);
         this.maquina.adicionarEvento(new ClienteTerminaDeComer(
             agora + tempoComer, this.maquina, this.restaurante, this.contexto, this.pedido
         ));

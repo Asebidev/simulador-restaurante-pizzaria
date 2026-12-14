@@ -61,6 +61,11 @@ export class Estacao {
         return pedido;
     }
 
+    // Pedidos esperando vaga, na ordem FIFO (cópia da lista).
+    public getPedidosNaFila(): Pedido[] {
+        return this.fila.slice();
+    }
+
     public getTamanhoFila(): number {
         return this.fila.length;
     }

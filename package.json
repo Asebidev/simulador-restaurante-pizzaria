@@ -7,13 +7,17 @@
     "start": "ts-node src/main.ts",
     "cenarioA": "ts-node src/main.ts cenarios/cenarioA.json",
     "cenarioB": "ts-node src/main.ts cenarios/cenarioB.json",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "web": "node servidor.js",
+    "ui": "esbuild ui/src/nucleo.ts --bundle --format=iife --global-name=SimulaRestNucleo --keep-names --target=es2022 --alias:fs=./ui/src/fs-vazio.ts --outfile=ui/simularest.js",
+    "ui:tipos": "tsc -p ui/tsconfig.json"
   },
   "devDependencies": {
-    "typescript": "^5.0.0",
-    "ts-node": "^10.9.0",
     "@types/node": "^20.0.0",
+    "esbuild": "^0.28.2",
     "eslint": "^9.0.0",
+    "ts-node": "^10.9.0",
+    "typescript": "^5.0.0",
     "typescript-eslint": "^8.0.0"
   }
 }

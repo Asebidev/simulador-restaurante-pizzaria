@@ -30,7 +30,7 @@ export class CarregadorConfiguracao {
         return configuracao;
     }
 
-    private static validar(c: Configuracao): void {
+    public static validar(c: Configuracao): void {
 
         // Seções obrigatórias
         if (!c.salao || !c.equipe || !c.clientes || !c.cozinha || !c.cardapio) {
@@ -85,6 +85,7 @@ export class CarregadorConfiguracao {
 
             idsDasEstacoes.push(estacao.id);
         }
+
 
         // Cardápio
         if (!Array.isArray(c.cardapio) || c.cardapio.length == 0) {

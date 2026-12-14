@@ -54,6 +54,10 @@ export class Restaurante {
         return this.clientesDesistentesPorFaltaDeGarcom;
     }
 
+    public getMesas(): Mesa[] {
+        return this.salao.getMesas();
+    }
+
     public getCozinha(): Cozinha {
         return this.cozinha;
     }
