@@ -1,72 +1,107 @@
-// Resultado final (ou parcial) da simulação. Só guarda números: quem calcula é o ColetorMetricas.
-
 export interface MetricasEstacao {
-    id: string;
-    nome: string;
-    taxaOcupacaoPercentual: number;
-    tempoMedioEmFilaMinutos: number;
-    tamanhoMaximoFila: number;
+    readonly id: string;
+    readonly nome: string;
+    readonly capacidade: number;
+    readonly taxaOcupacao: number;
+    readonly tempoMedioEmFila: number;
+    readonly tamanhoMaximoFila: number;
+}
+
+export interface DadosRelatorio {
+    readonly tempoTotalSimulacao: number;
+    readonly totalChegadas: number;
+    readonly totalAtendidos: number;
+    readonly percentualAtendidos: number;
+    readonly perdidosPorFaltaDeMesa: number;
+    readonly percentualPerdidos: number;
+    readonly desistentesPorFaltaDeGarcom: number;
+    readonly percentualDesistentes: number;
+    readonly clientesSatisfeitos: number;
+    readonly percentualSatisfeitos: number;
+    readonly clientesIrritados: number;
+    readonly percentualIrritados: number;
+    readonly tempoMedioEsperaPrato: number;
+    readonly tempoMedioPermanenciaMesa: number;
+    readonly tempoMedioEsperaBancada: number;
+    readonly taxaMediaOcupacaoGarcons: number;
+    readonly estacoes: readonly MetricasEstacao[];
+    readonly estacaoGargalo: MetricasEstacao | null;
 }
 
 export class Relatorio {
-    constructor(
-        public readonly instante: number,
-        public readonly totalChegadas: number,
-        public readonly atendidos: number,
-        public readonly perdidosPorFaltaDeMesa: number,
-        public readonly desistentesPorFaltaDeGarcom: number,
-        public readonly satisfeitos: number,
-        public readonly irritadosNaConta: number,
-        public readonly esperaMediaPeloPratoMinutos: number,
-        public readonly permanenciaMediaMinutos: number,
-        public readonly estacoes: MetricasEstacao[],
-        // Nome da estação que é o gargalo (null se nenhuma estação atende ao critério).
-        public readonly gargalo: string | null,
-        public readonly ocupacaoMediaGarconsPercentual: number,
-        public readonly esperaMediaNaBancadaMinutos: number
-    ) {}
+    private readonly dados: DadosRelatorio;
 
-    // Porcentagem sobre o total de chegadas (0 se ninguém chegou ainda).
-    public percentualDasChegadas(quantidade: number): number {
-        return Relatorio.percentual(quantidade, this.totalChegadas);
+    constructor(dados: DadosRelatorio) {
+        this.dados = {
+            ...dados,
+            estacoes: dados.estacoes.slice()
+        };
     }
 
-    // Porcentagem sobre os clientes atendidos (satisfeitos e irritados).
-    public percentualDosAtendidos(quantidade: number): number {
-        return Relatorio.percentual(quantidade, this.atendidos);
+    public getDados(): DadosRelatorio {
+        return {
+            ...this.dados,
+            estacoes: this.dados.estacoes.slice()
+        };
     }
 
-    private static percentual(parte: number, total: number): number {
-        return total == 0 ? 0 : (parte / total) * 100;
-    }
-
-    // Texto para o terminal.
-    public formatar(): string {
-        const f = (n: number) => n.toFixed(1);
+    public formatarTexto(): string {
+        const d = this.dados;
         const linhas: string[] = [];
 
-        linhas.push(`===== Relatório da simulação (${f(this.instante)} min) =====`);
-        linhas.push(`Chegadas: ${this.totalChegadas}`);
-        linhas.push(`Atendidos: ${this.atendidos}`);
-        linhas.push(`Perdidos por falta de mesa: ${this.perdidosPorFaltaDeMesa} (${f(this.percentualDasChegadas(this.perdidosPorFaltaDeMesa))}%)`);
-        linhas.push(`Desistiram por falta de garçom: ${this.desistentesPorFaltaDeGarcom} (${f(this.percentualDasChegadas(this.desistentesPorFaltaDeGarcom))}%)`);
-        linhas.push(`Satisfeitos: ${this.satisfeitos} (${f(this.percentualDosAtendidos(this.satisfeitos))}%)`);
-        linhas.push(`Irritados na conta: ${this.irritadosNaConta} (${f(this.percentualDosAtendidos(this.irritadosNaConta))}%)`);
-        linhas.push(`Espera média pelo prato: ${f(this.esperaMediaPeloPratoMinutos)} min`);
-        linhas.push(`Permanência média na mesa: ${f(this.permanenciaMediaMinutos)} min`);
+        linhas.push('============================================================');
+        linhas.push('              RELATÓRIO DA SIMULAÇÃO (SimulaRest)           ');
+        linhas.push('============================================================');
+        linhas.push(`Tempo total simulado: ${d.tempoTotalSimulacao.toFixed(2)} min`);
         linhas.push('');
-        linhas.push('Estação                  Ocupação   Fila média   Fila máx.');
-        for (const e of this.estacoes) {
-            linhas.push(
-                `${e.nome.padEnd(24)} ${(f(e.taxaOcupacaoPercentual) + '%').padStart(8)}` +
-                `   ${(f(e.tempoMedioEmFilaMinutos) + ' min').padStart(10)}   ${String(e.tamanhoMaximoFila).padStart(9)}`
-            );
+
+        linhas.push('--- FLUXO DE CLIENTES ---');
+        linhas.push(`Total de chegadas:              ${d.totalChegadas}`);
+        linhas.push(`Atendidos até o pagamento:      ${d.totalAtendidos} (${this.formatarPorcentagem(d.percentualAtendidos)})`);
+        linhas.push(`Perdidos por falta de mesa:     ${d.perdidosPorFaltaDeMesa} (${this.formatarPorcentagem(d.percentualPerdidos)})`);
+        linhas.push(`Desistentes por falta garçom:   ${d.desistentesPorFaltaDeGarcom} (${this.formatarPorcentagem(d.percentualDesistentes)})`);
+        linhas.push(`Clientes satisfeitos:           ${d.clientesSatisfeitos} (${this.formatarPorcentagem(d.percentualSatisfeitos)} dos atendidos)`);
+        linhas.push(`Clientes irritados:             ${d.clientesIrritados} (${this.formatarPorcentagem(d.percentualIrritados)} dos atendidos)`);
+        linhas.push('');
+
+        linhas.push('--- TEMPOS E ATENDIMENTO ---');
+        linhas.push(`Espera média pelo prato:        ${d.tempoMedioEsperaPrato.toFixed(2)} min`);
+        linhas.push(`Permanência média na mesa:      ${d.tempoMedioPermanenciaMesa.toFixed(2)} min`);
+        linhas.push(`Espera média na bancada:        ${d.tempoMedioEsperaBancada.toFixed(2)} min`);
+        linhas.push(`Ocupação média dos garçons:     ${this.formatarPorcentagem(d.taxaMediaOcupacaoGarcons)}`);
+        linhas.push('');
+
+        linhas.push('--- ESTAÇÕES DA COZINHA ---');
+        for (let i = 0; i < d.estacoes.length; i++) {
+            const e = d.estacoes[i];
+            const ehGargalo = d.estacaoGargalo !== null && d.estacaoGargalo.id === e.id;
+            const marcador = ehGargalo ? ' [GARGALO]' : '';
+
+            linhas.push(`• ${e.nome} (${e.id}, ${e.capacidade} vagas)${marcador}`);
+            linhas.push(`  Ocupação: ${this.formatarPorcentagem(e.taxaOcupacao)} | Fila média: ${e.tempoMedioEmFila.toFixed(2)} min | Fila máx: ${e.tamanhoMaximoFila}`);
         }
+
         linhas.push('');
-        linhas.push(this.gargalo !== null ? `Gargalo crítico: ${this.gargalo}` : 'Gargalo crítico: nenhum (nenhuma estação com fila e ocupação próxima de 100%)');
-        linhas.push(`Ocupação média dos garçons: ${f(this.ocupacaoMediaGarconsPercentual)}%`);
-        linhas.push(`Espera média do prato na bancada: ${f(this.esperaMediaNaBancadaMinutos)} min`);
+        linhas.push('--- DIAGNÓSTICO DO GARGALO ---');
+        if (d.estacaoGargalo !== null) {
+            linhas.push(
+                `GARGALO IDENTIFICADO: ${d.estacaoGargalo.nome} ` +
+                `(ocupação de ${this.formatarPorcentagem(d.estacaoGargalo.taxaOcupacao)} e ` +
+                `tempo médio em fila de ${d.estacaoGargalo.tempoMedioEmFila.toFixed(2)} min).`
+            );
+        } else {
+            linhas.push('Nenhum gargalo crítico: nenhuma estação operou com ocupação próxima de 100%.');
+        }
+        linhas.push('============================================================');
 
         return linhas.join('\n');
+    }
+
+    public imprimir(): void {
+        console.log(this.formatarTexto());
+    }
+
+    private formatarPorcentagem(taxa: number): string {
+        return `${(taxa * 100).toFixed(2)}%`;
     }
 }
