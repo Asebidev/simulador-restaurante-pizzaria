@@ -29,5 +29,5 @@ let coletor = new ColetorMetricas(simulador.getRestaurante());
 simulador.adicionarObservador(coletor);
 simulador.executar();
 
+coletor.getRelatorio().imprimir();
 console.log("Simulação concluída.");
-console.log(coletor.gerarRelatorio().formatar());
