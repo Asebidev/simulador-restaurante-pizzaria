@@ -6,7 +6,7 @@
 const NOMES={corte:"Bancada de massa",churrasqueira:"Forno a lenha",panelas:"Fogão de molho",montagem:"Montagem"}; // só o texto exibido
 const EST={decidindo:["hmm...","#8ea6d8"],tentandoChamarGarcom:["!","#f2b134"],pedindo:["anota","#6cc3a0"],aguardandoComida:["...","#b79ae0"],comendo:["nham!","#7cc16a"],tentandoPedirConta:["$","#f08a4b"],pagando:["$ ok","#4fb3d9"],finalizado:["tchau","#aaa"]};
 const ROTULO_ESTADO={decidindo:"Decidindo",tentandoChamarGarcom:"TentandoChamarOGarcon",pedindo:"Pedindo",aguardandoComida:"AguardandoComida",comendo:"Comendo",tentandoPedirConta:"TentandoPedirAConta",pagando:"Pagando",finalizado:"Finalizado"};
-const TEMPO_POR_SEGUNDO=2; // 1× = 2 minutos simulados por segundo real
+const TEMPO_POR_SEGUNDO=3; // 3 minutos simulados por segundo real (360 min em 2 min reais)
 
 // ===== Sprites (imagens). Configuração em ui/sprites.js =====
 // Imagens animadas são "faixas" (quadros lado a lado, ver sprites.js): o canvas troca de quadro com o relógio da tela.
@@ -44,7 +44,7 @@ const T="#d62f25",I="#1e1b18",P="#fff";
 const F=(w,s)=>`${w} ${s}px Gaegu,"Patrick Hand",sans-serif`;
 const f1=x=>x.toFixed(1).replace(".",",");
 const hm=t=>{const m=Math.floor(t);return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
-let nucleo,snap,rel,tempo=0,playing=true,speed=1,last=performance.now(),tt=0,W=1000,H=600,SC=1;
+let nucleo,snap,rel,tempo=0,last=performance.now(),tt=0,W=1000,H=600,SC=1;
 let clientesVis=new Map(),garconsVis=new Map(),cozVis=new Map(),visuais=[];
 let L={top:80,rh:480,sx:20,sw:480,bx:516,bw:110,kx:642,kw:340,mid:320};
 const DOORY=()=>L.top+L.rh*.62;
@@ -113,7 +113,7 @@ function cozinheiroAnda(i,v,wx,wy,zona,ocupado,dt){
  if(!c){c={x:wx,y:wy,fx:.2+.6*(((v*37+i*11)%10)/10),fy:.5,prox:0,seed:(i*131+v*17+7)%2147483646+1};cozVis.set(key,c)}
  if(!ocupado&&tt>=c.prox){const r=()=>(c.seed=(c.seed*16807)%2147483647)/2147483647;c.fx=r();c.fy=r();c.prox=tt+2+r()*4}
  const ax=ocupado?wx:zona.x0+c.fx*(zona.x1-zona.x0),ay=ocupado?wy:zona.y0+c.fy*(zona.y1-zona.y0);
- const k=1-Math.exp(-dt*(ocupado?4:1.5)*Math.max(1,speed/1.5));c.x+=(ax-c.x)*k;c.y+=(ay-c.y)*k;
+ const k=1-Math.exp(-dt*(ocupado?4:1.5));c.x+=(ax-c.x)*k;c.y+=(ay-c.y)*k;
  c.andando=Math.hypot(ax-c.x,ay-c.y)>3;return c}
 function fundo(dt){
  const {top,rh,sx,sw,bx,bw,kx,kw,mid}=L;
@@ -183,7 +183,7 @@ function balao(x,y,txt,cor,b,icone,alt){cx.font=F(700,20);
  if(txt){cx.fillStyle=cor;cx.textAlign="left";cx.fillText(txt,x0+iw+4,yy-8)}}
 const CAD=[[-31,0],[31,0],[0,-31],[0,31]];
 function bola(c,dt){let t;if(c.saindo)t={x:8,y:DOORY()};else{const p=mesaPos(c.mesa),d=CAD[c.id%4];t={x:p.x+d[0],y:p.y+d[1]}}
- const k=1-Math.exp(-dt*3*Math.max(1,speed/1.5));c.x+=(t.x-c.x)*k;c.y+=(t.y-c.y)*k}
+ const k=1-Math.exp(-dt*3);c.x+=(t.x-c.x)*k;c.y+=(t.y-c.y)*k}
 // cliente: sprite ou, sem imagem, a bolinha colorida
 function desenharCliente(c,cor){
  if(Sprites.tem("cliente",c.id)){
@@ -236,7 +236,7 @@ function draw(dt){
    if(s.tarefa==="levando"){if(f<.3){pegando=true;t=mix(ini,pick,ez(f/.3))}else t=mix(pick,mesa,ez((f-.3)/.7))}
    else t=mix(ini,mesa,ez(Math.min(1,f/.5)));
    g.x=t.x;g.y=t.y}
-  else{const k=1-Math.exp(-dt*4*Math.max(1,speed/1.5));g.x+=(home.x-g.x)*k;g.y+=(home.y-g.y)*k}
+  else{const k=1-Math.exp(-dt*4);g.x+=(home.x-g.x)*k;g.y+=(home.y-g.y)*k}
   const ocupado=!!s.tarefa;
   if(comSprite){ // garçom com sprite: sombra no chão (cinza = ocupado) + imagem + número
    cx.fillStyle=ocupado?"#bbb":P;cx.strokeStyle=I;cx.lineWidth=2.5;cx.beginPath();cx.ellipse(g.x,g.y+14,14,5,0,0,7);cx.fill();cx.stroke();
@@ -287,7 +287,7 @@ function iniciar(s){
  if(s!==undefined)semAtual=s;
  nucleo=SimulaRestNucleo.criar(document.getElementById("cen").value,semAtual);semAtual=nucleo.semente;
  tempo=0;clientesVis=new Map();garconsVis=new Map();cozVis=new Map();visuais=[];
- bloquear(false);dlgF.classList.remove("aberto");dlgF.setAttribute("aria-hidden","true");document.getElementById("verRes").classList.remove("on");
+ dlgF.classList.remove("aberto");dlgF.setAttribute("aria-hidden","true");document.getElementById("verRes").classList.remove("on");
  document.getElementById("semTxt").textContent="Semente: "+semAtual;
  layout();atualizarFoto();
  snap.garcons.forEach(s=>{const ng=snap.garcons.length;garconsVis.set(s.id,{x:L.bx+30,y:L.mid+(s.id-1-(ng-1)/2)*42})});
@@ -304,13 +304,10 @@ let bloqueado=false;
 function checar(){bloqueado=celular();document.getElementById("aviso").classList.toggle("on",bloqueado)}
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(!bloqueado){tt+=dt;
-  if(playing&&!nucleo.terminou()){tempo+=dt*speed*TEMPO_POR_SEGUNDO;nucleo.avancarAte(tempo)}
+  if(!nucleo.terminou()){tempo+=dt*TEMPO_POR_SEGUNDO;nucleo.avancarAte(tempo)}
   atualizarFoto();draw(dt);
-  if(snap.terminou&&!nucleo.fimMostrado){nucleo.fimMostrado=true;bloquear(true);abrirFinal()}}
+  if(snap.terminou&&!nucleo.fimMostrado){nucleo.fimMostrado=true;abrirFinal()}}
  requestAnimationFrame(frame)}
-document.getElementById("play").onclick=e=>{playing=!playing;e.target.textContent=playing?"Pausar":"Continuar";e.target.classList.toggle("on",playing)};
-document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{speed=+b.dataset.v;document.querySelectorAll("[data-v]").forEach(x=>x.classList.toggle("on",x===b))});
-document.querySelector('[data-v="1"]').classList.add("on");
 document.getElementById("rst").onclick=()=>iniciar(nucleo.semente);document.getElementById("cen").onchange=()=>{semAtual=undefined;iniciar()};
 const dlg=document.getElementById("confirma"),campoSem=document.getElementById("semente");
 function abrirConfirma(){campoSem.value="";dlg.classList.add("aberto");dlg.setAttribute("aria-hidden","false");setTimeout(()=>campoSem.focus(),50)}
@@ -323,7 +320,6 @@ campoSem.addEventListener("keydown",e=>{if(e.key==="Enter")gerarNova()});
 window.addEventListener("keydown",e=>{if(e.key==="Escape")fecharConfirma()});
 // ===== Fim da simulação: janela com as estatísticas finais =====
 const dlgF=document.getElementById("final"),btnRes=document.getElementById("verRes");
-function bloquear(b){document.getElementById("play").disabled=b;document.querySelectorAll("[data-v]").forEach(x=>x.disabled=b)}
 function abrirFinal(){const r=nucleo.relatorio(tempo),k=document.getElementById("cen").value;
  document.getElementById("fKpi").innerHTML=kpis(r,true);document.getElementById("fEst").innerHTML=estacoesHtml(r);
  const g=nomeGargalo(r);document.getElementById("fGarg").textContent=g?"Gargalo crítico: "+g:"Sem gargalo crítico";
@@ -343,19 +339,9 @@ document.querySelectorAll("[data-abre]").forEach(b=>b.onclick=()=>{const id=b.da
 document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>mostrar(b.dataset.fecha,false));
 window.addEventListener("keydown",e=>{if(e.key==="Escape")["mPlacar","mCozinha","mEventos","mConfig"].forEach(id=>mostrar(id,false))});
 window.addEventListener("resize",()=>{layout();checar()});
-// ===== Tremido (configuração) =====
-const ruidos=[document.getElementById("ruido"),document.getElementById("ruido2")],desls=[document.getElementById("deslocamento"),document.getElementById("deslocamento2")];
-const forca=document.getElementById("forca"),fps=document.getElementById("fps"),pausa=document.getElementById("pausa");
-let semente=0,timer=null,rodando=!window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-function passo(){semente=(semente+1)%3;ruidos.forEach(n=>n.setAttribute("seed",semente))}
-function tremer(){clearInterval(timer);if(rodando)timer=setInterval(passo,1000/Number(fps.value));pausa.textContent=rodando?"Pausar tremido":"Retomar tremido"}
-forca.addEventListener("input",()=>{desls.forEach(d=>d.setAttribute("scale",forca.value));document.getElementById("forcaValor").textContent=forca.value});
-fps.addEventListener("input",()=>{document.getElementById("fpsValor").textContent=fps.value;tremer()});
-pausa.addEventListener("click",()=>{rodando=!rodando;tremer()});
 const ui=document.getElementById("ui");
 function aplicarUI(v){document.documentElement.style.setProperty("--ui",v);document.getElementById("uiValor").textContent=Math.round(v*100)+"%";layout()}
 ui.addEventListener("input",()=>{aplicarUI(ui.value);try{localStorage.setItem("simularest-ui",ui.value)}catch(e){}});
 try{const v=localStorage.getItem("simularest-ui");if(v){ui.value=v;aplicarUI(v)}}catch(e){}
-document.getElementById("tremerCanvas").addEventListener("change",e=>cv.classList.toggle("wc",e.target.checked));
 document.getElementById("usarSprites").addEventListener("change",e=>Sprites.ligar(e.target.checked));
-Sprites.pre();tremer();iniciar();checar();setInterval(painel,250);requestAnimationFrame(frame);
+Sprites.pre();iniciar();checar();setInterval(painel,250);requestAnimationFrame(frame);

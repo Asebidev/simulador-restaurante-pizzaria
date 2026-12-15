@@ -12,8 +12,6 @@
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden;background:#fff;color:var(--tinta);font-family:var(--fonte);font-size:22px;font-size-adjust:from-font}
   canvas{position:fixed;inset:0;display:block;z-index:0}
-  .wc{filter:url(#wiggleC)}
-  .wiggle{filter:url(#wiggle)}
   .painel{background:var(--papel);border:4px solid var(--tinta);border-radius:14px;padding:14px 18px}
   h2{font-weight:700;font-size:32px;margin:0}
   h3{font-weight:700;font-size:24px;margin:12px 0 6px}
@@ -76,29 +74,18 @@
 </style>
 </head>
 <body>
-<svg width="0" height="0" aria-hidden="true" style="position:absolute">
-  <filter id="wiggle" x="-3%" y="-10%" width="106%" height="120%">
-    <feTurbulence id="ruido" type="turbulence" baseFrequency="0.04" numOctaves="2" seed="0" result="noise"/>
-    <feDisplacementMap id="deslocamento" in="SourceGraphic" in2="noise" scale="3"/>
-  </filter>
-  <filter id="wiggleC" x="0" y="0" width="100%" height="100%">
-    <feTurbulence id="ruido2" type="turbulence" baseFrequency="0.04" numOctaves="2" seed="0" result="noise"/>
-    <feDisplacementMap id="deslocamento2" in="SourceGraphic" in2="noise" scale="3"/>
-  </filter>
-</svg>
+<canvas id="cv"></canvas>
 
-<canvas id="cv" class="wc"></canvas>
-
-<div id="aviso" class="aviso" role="alert"><div class="carinha wiggle">:(</div><p>O simulador não abre no celular.</p><p>Abra em um computador ou notebook para ver a simulação.</p></div>
+<div id="aviso" class="aviso" role="alert"><div class="carinha">:(</div><p>O simulador não abre no celular.</p><p>Abra em um computador ou notebook para ver a simulação.</p></div>
 
 <div id="final" class="fundo" aria-hidden="true">
   <section class="caixa grande painel" role="dialog" aria-modal="true" aria-labelledby="fTit">
-    <h2 id="fTit" class="wiggle">Simulação encerrada</h2>
+    <h2 id="fTit">Simulação encerrada</h2>
     <p id="fSub"></p>
     <div class="placar" id="fKpi"></div>
     <h3>Cozinha e garçons</h3>
     <div class="estacoes" id="fEst"></div>
-    <p style="margin-top:10px" class="wiggle gargalo" id="fGarg"></p>
+    <p style="margin-top:10px" class="gargalo" id="fGarg"></p>
     <div class="botoes"><button id="fFechar" type="button">Fechar</button><button id="fNova" type="button">Gerar nova simulação</button></div>
   </section>
 </div>
@@ -106,7 +93,7 @@
 
 <div id="confirma" class="fundo" aria-hidden="true">
   <section class="caixa painel" role="dialog" aria-modal="true" aria-labelledby="cTit">
-    <h2 id="cTit" class="wiggle">Gerar nova simulação?</h2>
+    <h2 id="cTit">Gerar nova simulação?</h2>
     <p>Tem certeza de que quer gerar uma nova simulação? A simulação atual será perdida.</p>
         <label class="campo">Semente <input id="semente" type="text" inputmode="numeric" maxlength="10" placeholder="digite uma semente" oninput="conferirSemente()" onfocus="conferirSemente()"></label>
         <p id="avisoSemente" class="dica" role="alert" style="color:#c00000;font-weight:700" hidden>Você passou do valor máximo (2147483646).</p>
@@ -116,9 +103,7 @@
 </div>
 
 <header id="topo" class="barra-topo painel">
-  <span class="marca wiggle">SimulaRest</span>
-  <button id="play" class="on" type="button">Pausar</button>
-  <button data-v="0.1" type="button">0,1×</button><button data-v="0.25" type="button">0,25×</button><button data-v="0.5" type="button">0,5×</button><button data-v="1" type="button">1×</button><button data-v="2" type="button">2×</button><button data-v="5" type="button">5×</button><button data-v="20" type="button">20×</button>
+  <span class="marca">SimulaRest</span>
   <select id="cen" aria-label="Cenário"><option value="pad">Padrão (12 mesas)</option><option value="A">Cenário A: desbalanceado</option><option value="B">Cenário B: otimizado</option></select>
   <button id="rst" type="button">Reiniciar</button>
   <button id="nova" type="button">Gerar nova simulação</button>
@@ -135,33 +120,26 @@
 </nav>
 
 <section id="mPlacar" class="modal de-baixo painel" aria-label="Placar">
-  <div class="mh"><h2 class="wiggle">Placar</h2><button class="x" data-fecha="mPlacar" type="button" aria-label="Fechar">×</button></div>
+  <div class="mh"><h2>Placar</h2><button class="x" data-fecha="mPlacar" type="button" aria-label="Fechar">×</button></div>
   <div class="placar" id="kpi"></div>
   <div class="legenda" id="leg"></div>
 </section>
 
 <section id="mCozinha" class="modal de-baixo painel" aria-label="Cozinha">
-  <div class="mh"><h2 class="wiggle">Cozinha</h2><button class="x" data-fecha="mCozinha" type="button" aria-label="Fechar">×</button></div>
+  <div class="mh"><h2>Cozinha</h2><button class="x" data-fecha="mCozinha" type="button" aria-label="Fechar">×</button></div>
   <div class="estacoes" id="est"></div>
-  <p style="margin-top:10px" class="wiggle gargalo" id="garg"></p>
+  <p style="margin-top:10px" class="gargalo" id="garg"></p>
 </section>
 
 <section id="mEventos" class="modal de-cima painel" aria-label="Últimos eventos">
-  <div class="mh"><h2 class="wiggle">Últimos eventos</h2><button class="x" data-fecha="mEventos" type="button" aria-label="Fechar">×</button></div>
+  <div class="mh"><h2>Últimos eventos</h2><button class="x" data-fecha="mEventos" type="button" aria-label="Fechar">×</button></div>
   <div id="log"></div>
 </section>
 
 <section id="mConfig" class="modal de-cima painel" aria-label="Configuração">
-  <div class="mh"><h2 class="wiggle">Configuração</h2><button class="x" data-fecha="mConfig" type="button" aria-label="Fechar">×</button></div>
+  <div class="mh"><h2>Configuração</h2><button class="x" data-fecha="mConfig" type="button" aria-label="Fechar">×</button></div>
   <h3>Tamanho dos botões e painéis</h3>
   <div class="ctl"><label>Tamanho <input id="ui" type="range" min="0.8" max="1.5" step="0.1" value="1"><span id="uiValor">100%</span></label></div>
-  <h3>Controle do tremido</h3>
-  <div class="ctl">
-    <label>Força <input id="forca" type="range" min="0" max="6" step="0.5" value="3"><span id="forcaValor">3</span></label>
-    <label>Quadros por segundo <input id="fps" type="range" min="4" max="24" step="1" value="12"><span id="fpsValor">12</span></label>
-    <label><input id="tremerCanvas" type="checkbox" checked> Tremer o desenho do simulador</label>
-    <div><button id="pausa" type="button">Pausar tremido</button></div>
-  </div>
   <h3>Imagens</h3>
   <div class="ctl">
     <label><input id="usarSprites" type="checkbox" checked> Usar sprites (imagens de ui/sprites.js)</label>
