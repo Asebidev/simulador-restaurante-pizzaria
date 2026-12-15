@@ -1,0 +1,194 @@
+@startuml 02-dominio-detalhado
+skinparam dpi 100
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 22
+skinparam titleFontSize 36
+skinparam classFontSize 26
+skinparam classAttributeFontSize 20
+skinparam classStereotypeFontSize 18
+skinparam packageFontSize 28
+skinparam arrowFontSize 20
+skinparam legendFontSize 20
+skinparam roundCorner 14
+skinparam shadowing false
+skinparam nodesep 50
+skinparam ranksep 70
+skinparam classAttributeIconSize 0
+skinparam ArrowThickness 2.4
+skinparam ClassBorderThickness 2.4
+skinparam PackageBorderThickness 3
+skinparam PackageStyle rectangle
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #37474F
+skinparam ArrowColor #263238
+skinparam ClassHeaderBackgroundColor #ECEFF1
+hide empty members
+
+title **Domínio do Restaurante - classes com atributos e métodos**\nCamada passiva: não agenda eventos, não usa timers nem relógio
+
+package "dominio" #E8F5E9 {
+
+  class Restaurante #F1F8E9 {
+    -clientesPerdidosPorFaltaDeMesa: number
+    -clientesDesistentesPorFaltaDeGarcom: number
+    +buscarMesaLivre(): Mesa | null
+    +alocarGarcom(instante: number): Garcom | null
+    +liberarGarcom(garcom: Garcom, instante: number): void
+    +registrarClientePerdidoPorFaltaDeMesa(): void
+    +registrarDesistenciaPorFaltaDeGarcom(): void
+    +getMesas(): Mesa[]
+    +getCozinha(): Cozinha
+    +getGarcons(): Garcom[]
+  }
+
+  class Salao #F1F8E9 {
+    -mesas: Mesa[]
+    +buscarMesaLivre(): Mesa | null
+    +getMesas(): Mesa[]
+    +getQuantidadeMesas(): number
+  }
+
+  class Mesa #F1F8E9 {
+    +numero: number {readOnly}
+    -estado: EstadoMesa
+    -cliente: Cliente | null
+    +estaLivre(): boolean
+    +getCliente(): Cliente | null
+    +ocupar(cliente: Cliente): void
+    +liberar(): void
+  }
+
+  class Cliente #F1F8E9 {
+    +id: number {readOnly}
+    +instanteChegada: number {readOnly}
+    +sementeConsumo: number {readOnly}
+    -estado: EstadoCliente
+    -tentativas: number
+    +ficouIrritado: boolean
+    +desistiu: boolean
+    +getEstado(): EstadoCliente
+    +mudarEstado(novo: EstadoCliente): void
+    +incrementarTentativa(): number
+    +zerarTentativas(): void
+    -podeMudarPara(novo: EstadoCliente): boolean
+  }
+
+  class Garcom #F1F8E9 {
+    +id: number {readOnly}
+    -livre: boolean
+    -inicioTarefa: number
+    -tempoTotalOcupado: number
+    +estaLivre(): boolean
+    +ocupar(instante: number): void
+    +liberar(instante: number): void
+    +getTempoTotalOcupado(): number
+    +getTempoOcupadoAte(instante: number): number
+  }
+
+  class Cozinha #F1F8E9 {
+    -estacoes: Estacao[]
+    -pratosProntos: Pedido[]
+    -tempoTotalDeEsperaNaBancada: number
+    +getEstacao(id: string): Estacao
+    +getEstacoes(): Estacao[]
+    +colocarPratoNaBancada(pedido: Pedido, instante: number): void
+    +retirarPratoDaBancada(instante: number): Pedido
+    +temPratoNaBancada(): boolean
+    +getTempoMedioEsperaNaBancada(): number
+  }
+
+  class Estacao #F1F8E9 {
+    +id: string {readOnly}
+    +nome: string {readOnly}
+    +capacidade: number {readOnly}
+    -vagasOcupadas: number
+    -fila: Pedido[]
+    -tamanhoMaximoFila: number
+    +temVagaLivre(): boolean
+    +ocuparVaga(instante: number): void
+    +liberarVaga(instante: number): void
+    +entrarNaFila(pedido: Pedido, instante: number): void
+    +retirarProximoDaFila(instante: number): Pedido
+    +getTempoMedioEmFila(): number
+    +getTaxaOcupacao(instanteFinal: number): number
+  }
+
+  class Pedido #F1F8E9 {
+    +id: number {readOnly}
+    +instantePedido: number {readOnly}
+    -etapaAtualIndex: number
+    -instanteEntradaFila: number
+    -instantePratoPronto: number
+    +getEtapaAtual(): EtapaPreparo
+    +temProximaEtapa(): boolean
+    +avancarEtapa(): void
+    +registrarEntradaNaFila(instante: number): void
+    +registrarPratoPronto(instante: number): void
+  }
+
+  class Cardapio #F1F8E9 {
+    -pratos: Prato[]
+    +sortearPrato(gerador: GeradorAleatorio): Prato
+    +getPratos(): Prato[]
+  }
+
+  class Prato #F1F8E9 {
+    +id: string {readOnly}
+    +nome: string {readOnly}
+    +probabilidade: number {readOnly}
+    -etapas: EtapaPreparo[]
+    +getQuantidadeEtapas(): number
+    +getEtapa(indice: number): EtapaPreparo
+  }
+
+  class EtapaPreparo #F1F8E9 {
+    +estacaoId: string {readOnly}
+    +duracaoMinutos: number {readOnly}
+  }
+
+  enum EstadoMesa #DCEDC8 {
+    livre
+    ocupada
+  }
+
+  enum EstadoCliente #DCEDC8 {
+    decidindo
+    tentandoChamarGarcom
+    pedindo
+    aguardandoComida
+    comendo
+    tentandoPedirConta
+    pagando
+    finalizado
+  }
+}
+
+interface GeradorAleatorio <<interface>> #BBDEFB {
+  +proximoInteiro(limite: number): number
+  +proximoDecimal(): number
+}
+
+Restaurante *-- "1" Salao : salão
+Restaurante *-- "1" Cozinha : cozinha
+Restaurante o-- "1..*" Garcom : garçons
+Salao *-- "1..*" Mesa : mesas
+Mesa --> "0..1" Cliente : ocupada por
+Mesa --> EstadoMesa
+Cliente --> EstadoCliente
+Cozinha *-- "4" Estacao : estações
+Cozinha o-- "0..*" Pedido : bancada\n(pratos prontos)
+Estacao o-- "0..*" Pedido : fila FIFO
+Pedido --> "1" Cliente
+Pedido --> "1" Mesa
+Pedido --> "1" Prato
+Prato *-- "1..*" EtapaPreparo : etapas
+Cardapio o-- "1..*" Prato : pratos
+EtapaPreparo ..> Estacao : refere por estacaoId
+Cardapio ..> GeradorAleatorio : sorteia com
+
+legend bottom right
+  **Legenda**
+  ◆ composição   ◇ agregação   --> associação
+  ..> dependência
+endlegend
+@enduml

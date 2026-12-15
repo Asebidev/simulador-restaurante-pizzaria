@@ -1,0 +1,215 @@
+@startuml 01-visao-geral
+skinparam dpi 100
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 22
+skinparam titleFontSize 36
+skinparam classFontSize 26
+skinparam classAttributeFontSize 20
+skinparam classStereotypeFontSize 18
+skinparam packageFontSize 28
+skinparam arrowFontSize 20
+skinparam legendFontSize 20
+skinparam roundCorner 14
+skinparam shadowing false
+skinparam nodesep 50
+skinparam ranksep 70
+skinparam classAttributeIconSize 0
+skinparam ArrowThickness 2.4
+skinparam ClassBorderThickness 2.4
+skinparam PackageBorderThickness 3
+skinparam PackageStyle rectangle
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #37474F
+skinparam ArrowColor #263238
+skinparam ClassHeaderBackgroundColor #ECEFF1
+hide empty members
+title **Simulador de Restaurante / Pizzaria (SimulaRest)**\nVisão geral das classes - Simulação de Eventos Discretos (TypeScript)
+
+package "contratos" #E3F2FD {
+  interface IObservadorSimulacao <<interface>> #BBDEFB {
+    +aoOcorrerEvento(evento, instante)
+    +aoFinalizarSimulacao(instante)
+  }
+  interface GeradorAleatorio <<interface>> #BBDEFB {
+    +proximoInteiro(limite)
+    +proximoDecimal()
+    +proximoDecimalEntre(min, max)
+  }
+}
+
+package "observadores e métricas  (Observer)" #E0F7FA {
+  class ColetorMetricas #E0F2F1 {
+    +aoOcorrerEvento()
+    +aoFinalizarSimulacao()
+    +getRelatorio(): Relatorio
+  }
+  class Relatorio #E0F2F1 {
+    +formatarTexto(): string
+    +imprimir(): void
+  }
+  class ObservadorTela #F8BBD0 {
+    +aoOcorrerEvento()
+    +capturar(instante): SnapshotRestaurante
+  }
+}
+
+package "motor" #FFF3E0 {
+  class Simulador #FFF8E1 {
+    +adicionarObservador(obs)
+    +iniciar()
+    +avancarAte(instante)
+    +executar()
+  }
+  class MaquinaEventos #FFF8E1 {
+    -filaEventos: Evento[]
+    -tempoAtual: number
+    +adicionarEvento(evento)
+    +processarProximoEvento()
+  }
+  class ContextoSimulacao #FFF8E1 {
+    +configuracao
+    +aleatorio
+    +cardapio
+    +sortearTempoDecisao()
+    +sortearTempoConsumo(semente)
+  }
+  class GeradorCongruencial #FFF8E1 {
+    -estado: number
+    +proximoInteiro(limite)
+    +proximoDecimal()
+  }
+}
+
+package "config" #F3E5F5 {
+  interface Configuracao <<interface>> #E1BEE7
+  class CarregadorConfiguracao #F8EAFB {
+    +{static} carregar(caminho)
+    +{static} validar(c)
+  }
+}
+
+package "eventos" #FFEBEE {
+  abstract class Evento #FFCDD2 {
+    #tempoEvento: number
+    +{abstract} processarEvento()
+  }
+}
+
+package "dominio  (passivo: sem timers nem agendamento)" #E8F5E9 {
+  class Restaurante #F1F8E9 {
+    +buscarMesaLivre(): Mesa
+    +alocarGarcom(instante): Garcom
+    +liberarGarcom(garcom, instante)
+  }
+  class Salao #F1F8E9 {
+    +buscarMesaLivre(): Mesa
+  }
+  class Mesa #F1F8E9 {
+    +numero: number
+    +ocupar(cliente)
+    +liberar()
+  }
+  class Cliente #F1F8E9 {
+    +id: number
+    +mudarEstado(novo)
+  }
+  class Garcom #F1F8E9 {
+    +id: number
+    +ocupar(instante)
+    +liberar(instante)
+  }
+  class Cozinha #F1F8E9 {
+    +getEstacao(id): Estacao
+    +colocarPratoNaBancada(pedido)
+    +retirarPratoDaBancada()
+  }
+  class Estacao #F1F8E9 {
+    +capacidade: number
+    +ocuparVaga()
+    +liberarVaga()
+    +entrarNaFila(pedido)
+  }
+  class Pedido #F1F8E9 {
+    +id: number
+    +getEtapaAtual()
+    +avancarEtapa()
+  }
+  class Cardapio #F1F8E9 {
+    +sortearPrato(gerador): Prato
+  }
+  class Prato #F1F8E9 {
+    +nome: string
+    +probabilidade: number
+  }
+  class EtapaPreparo #F1F8E9 {
+    +estacaoId: string
+    +duracaoMinutos: number
+  }
+  enum EstadoCliente #DCEDC8
+  enum EstadoMesa #DCEDC8
+}
+
+' --- Domínio ---
+Restaurante *-- Salao
+Restaurante *-- Cozinha
+Restaurante o-- "1..*" Garcom
+Salao *-- "1..*" Mesa
+Mesa --> "0..1" Cliente
+Cozinha *-- "4" Estacao
+Cozinha o-- "0..*" Pedido : bancada
+Estacao o-- "0..*" Pedido : fila FIFO
+Pedido --> Cliente
+Pedido --> Mesa
+Pedido --> Prato
+Prato *-- "1..*" EtapaPreparo
+Cardapio o-- "1..*" Prato
+Cliente --> EstadoCliente
+Mesa --> EstadoMesa
+
+' --- Motor ---
+GeradorCongruencial ..|> GeradorAleatorio
+Simulador *-- MaquinaEventos
+Simulador *-- ContextoSimulacao
+Simulador *-- Restaurante
+Simulador o-- "0..*" IObservadorSimulacao
+MaquinaEventos o-- "0..*" Evento
+ContextoSimulacao --> Configuracao
+ContextoSimulacao --> GeradorAleatorio
+ContextoSimulacao --> Cardapio
+CarregadorConfiguracao ..> Configuracao
+
+' --- Eventos ---
+Evento --> MaquinaEventos
+Evento --> Restaurante
+Evento --> ContextoSimulacao
+
+note bottom of Evento #FFFDE7
+  **8 eventos concretos herdam de Evento**
+  (detalhes no diagrama 3):
+  ChegadaCliente
+  ClienteTentaChamarGarcomParaPedido
+  GarcomFinalizaAnotacaoPedido
+  FimPreparoNaEstacao
+  GarcomLevaPratoParaMesa
+  ClienteTerminaDeComer
+  ClienteTentaChamarGarcomParaConta
+  GarcomFinalizaCobranca
+end note
+
+' --- Observer ---
+ColetorMetricas ..|> IObservadorSimulacao
+ObservadorTela ..|> IObservadorSimulacao
+ColetorMetricas --> Restaurante
+ColetorMetricas ..> Relatorio
+ObservadorTela --> Simulador
+
+ObservadorTela -[hidden]right- ColetorMetricas
+IObservadorSimulacao -[hidden]right- GeradorAleatorio
+GeradorAleatorio -[hidden]right- Configuracao
+
+legend bottom right
+  **Legenda**
+  ◆ composição   ◇ agregação   --> associação
+  ..> dependência   ..|> implementa   --|> herda
+endlegend
+@enduml
