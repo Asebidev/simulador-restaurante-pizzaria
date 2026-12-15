@@ -108,8 +108,9 @@
   <section class="caixa painel" role="dialog" aria-modal="true" aria-labelledby="cTit">
     <h2 id="cTit" class="wiggle">Gerar nova simulação?</h2>
     <p>Tem certeza de que quer gerar uma nova simulação? A simulação atual será perdida.</p>
-    <label class="campo">Semente <input id="semente" type="text" inputmode="numeric" maxlength="10" placeholder="digite uma semente"></label>
-    <p class="dica">Se você não preencher a semente, o simulador vai gerar a simulação com uma semente aleatória.</p>
+        <label class="campo">Semente <input id="semente" type="text" inputmode="numeric" maxlength="10" placeholder="digite uma semente" oninput="conferirSemente()" onfocus="conferirSemente()"></label>
+        <p id="avisoSemente" class="dica" role="alert" style="color:#c00000;font-weight:700" hidden>Você passou do valor máximo (2147483646).</p>
+    <p class="dica">Se você não preencher a semente, o simulador vai gerar a simulação com uma semente aleatória. O valor máximo é 2147483646.</p>
     <div class="botoes"><button id="cCancela" type="button">Cancelar</button><button id="cOk" type="button">Gerar nova simulação</button></div>
   </section>
 </div>
@@ -333,6 +334,16 @@ function criarObservadorTela(simulador) {
   return { aoOcorrerEvento: aoOcorrerEvento, aoFinalizarSimulacao: aoFinalizarSimulacao, capturar: capturar };
 }
 </script>
+
+<script>
+// Bloqueia o botão e mostra o aviso quando a semente passa do máximo
+function conferirSemente() {
+  let passou = Number(document.getElementById("semente").value) > 2147483646;
+  document.getElementById("cOk").disabled = passou;
+  document.getElementById("avisoSemente").hidden = !passou;
+}
+</script>
+
 <script src="tela.js"></script>
 </body>
 </html>
