@@ -4,8 +4,8 @@
 import { Simulador } from '../../src/motor/Simulador';
 import { Configuracao } from '../../src/config/Configuracao';
 import { CarregadorConfiguracao } from '../../src/config/CarregadorConfiguracao';
-import { ObservadorTela } from '../../src/observadores/ObservadorTela';
-import { SnapshotRestaurante } from '../../src/observadores/SnapshotRestaurante';
+import { IObservadorSimulacao } from '../../src/contratos/IObservadorSimulacao';
+import { EstadoCliente } from '../../src/dominio/estados/EstadoCliente';
 import { ColetorMetricas } from '../../src/metricas/ColetorMetricas';
 import { DadosRelatorio } from '../../src/metricas/Relatorio';
 import padrao from '../../configuracao.json';
@@ -13,19 +13,25 @@ import cenarioA from '../../cenarios/cenarioA.json';
 import cenarioB from '../../cenarios/cenarioB.json';
 
 // Os mesmos arquivos JSON que o terminal usa (npm start, npm run cenarioA, npm run cenarioB).
-const CENARIOS: { [chave: string]: Configuracao } = {
+let CENARIOS: { [chave: string]: Configuracao } = {
     pad: padrao as Configuracao,
     A: cenarioA as Configuracao,
     B: cenarioB as Configuracao
 };
 
-for (const chave of Object.keys(CENARIOS)) {
+for (let chave of Object.keys(CENARIOS)) {
     try {
         CarregadorConfiguracao.validar(CENARIOS[chave]);
     } catch (erro) {
         throw new Error(`Cenário "${chave}" inválido: ${erro instanceof Error ? erro.message : String(erro)}`);
     }
 }
+
+// A tela usa os nomes dos estados do cliente.
+export { EstadoCliente };
+
+// O Observer da tela é escrito em JavaScript, dentro do ui/index.html.
+declare function criarObservadorTela(simulador: Simulador): IObservadorSimulacao & { capturar(instante: number): object };
 
 // Formato que o ui/tela.js espera: porcentagens de 0 a 100 e o gargalo pelo nome.
 function paraTela(d: DadosRelatorio) {
@@ -57,19 +63,19 @@ export interface SimulacaoParaTela {
     config: Configuracao;
     avancarAte(instante: number): void;
     terminou(): boolean;
-    foto(instante: number): SnapshotRestaurante;
+    foto(instante: number): object;
     relatorio(instante: number): ReturnType<typeof paraTela>;
 }
 
 export function criar(chave: string, semente?: number): SimulacaoParaTela {
-    const config = CENARIOS[chave];
+    let config = CENARIOS[chave];
     if (!config) {
         throw new Error(`Cenário desconhecido: ${chave}`);
     }
 
-    const simulador = new Simulador(config, semente);
-    const tela = new ObservadorTela(simulador);
-    const coletor = new ColetorMetricas(simulador.getRestaurante());
+    let simulador = new Simulador(config, semente);
+    let tela = criarObservadorTela(simulador);
+    let coletor = new ColetorMetricas(simulador.getRestaurante());
     simulador.adicionarObservador(tela);
     simulador.adicionarObservador(coletor);
     simulador.iniciar();

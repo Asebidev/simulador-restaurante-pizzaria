@@ -22,6 +22,7 @@ var SimulaRestNucleo = (() => {
   // ui/src/nucleo.ts
   var nucleo_exports = {};
   __export(nucleo_exports, {
+    EstadoCliente: () => EstadoCliente,
     criar: () => criar
   });
 
@@ -48,17 +49,14 @@ var SimulaRestNucleo = (() => {
           `N\xE3o \xE9 poss\xEDvel agendar no passado: evento em ${evento.getTempoEvento()}, rel\xF3gio em ${this.tempoAtual}.`
         );
       }
-      let posicao = this.filaEventos.length;
-      for (let i = 0; i < this.filaEventos.length; i++) {
-        if (this.filaEventos[i].getTempoEvento() > evento.getTempoEvento()) {
-          posicao = i;
-          break;
-        }
+      let posicao = 0;
+      while (posicao < this.filaEventos.length && this.filaEventos[posicao].getTempoEvento() <= evento.getTempoEvento()) {
+        posicao++;
       }
       this.filaEventos.splice(posicao, 0, evento);
     }
     processarProximoEvento() {
-      const evento = this.filaEventos.shift();
+      let evento = this.filaEventos.shift();
       if (!evento) {
         return null;
       }
@@ -66,17 +64,8 @@ var SimulaRestNucleo = (() => {
       evento.processarEvento();
       return evento;
     }
-    processarEventos(aoProcessar) {
-      let evento;
-      while ((evento = this.processarProximoEvento()) !== null) {
-        aoProcessar?.(evento, this.tempoAtual);
-      }
-    }
     encerrar() {
       this.encerrada = true;
-    }
-    isEncerrada() {
-      return this.encerrada;
     }
     // Horário do próximo evento da fila (null se não há mais nenhum). Não executa nada.
     getTempoProximoEvento() {
@@ -92,10 +81,6 @@ var SimulaRestNucleo = (() => {
     // Retorna o tempo atual da simulação.
     getTempoAtual() {
       return this.tempoAtual;
-    }
-    // Informa quantos eventos ainda aguardam execução.
-    getQuantidadePendentes() {
-      return this.filaEventos.length;
     }
   };
 
@@ -123,12 +108,6 @@ var SimulaRestNucleo = (() => {
         throw new Error("Limite inv\xE1lido: use um inteiro maior que zero.");
       }
       return this.avancar() % limite;
-    }
-    proximoInteiroEntre(min, max) {
-      if (!Number.isInteger(min) || !Number.isInteger(max) || max < min) {
-        throw new Error(`Faixa inv\xE1lida: [${min}, ${max}]`);
-      }
-      return min + this.proximoInteiro(max - min + 1);
     }
     // O estado vai de 1 até 2147483646, então o resultado fica sempre entre 0 e 1 (sem tocar nos extremos).
     proximoDecimal() {
@@ -181,7 +160,7 @@ var SimulaRestNucleo = (() => {
     }
     // Semente própria de cada chegada, usada depois no sorteio do consumo.
     sortearSementeConsumo() {
-      const sorteio = this.aleatorio.proximoInteiro(2147483646) + 1;
+      let sorteio = this.aleatorio.proximoInteiro(2147483646) + 1;
       return sorteio * 48271 % 2147483647;
     }
     // Tempo que o cliente leva comendo (sorteado na entrega, com o gerador do próprio cliente).
@@ -1147,9 +1126,6 @@ var SimulaRestNucleo = (() => {
     terminou() {
       return this.finalizada;
     }
-    getTempoAtual() {
-      return this.maquina.getTempoAtual();
-    }
     // Eventos agendados (cópia, só para leitura). A tela usa para saber o que cada garçom está fazendo.
     getEventosPendentes() {
       return this.maquina.getEventosPendentes();
@@ -1166,23 +1142,19 @@ var SimulaRestNucleo = (() => {
       }
       this.finalizada = true;
       this.maquina.encerrar();
-      this.avisarFimDaSimulacao();
-    }
-    avisarEventoOcorrido(evento) {
-      for (let i = 0; i < this.observadores.length; i++) {
-        this.observadores[i].aoOcorrerEvento(evento, this.maquina.getTempoAtual());
+      for (let observador of this.observadores) {
+        observador.aoFinalizarSimulacao(this.maquina.getTempoAtual());
       }
     }
-    avisarFimDaSimulacao() {
-      for (let i = 0; i < this.observadores.length; i++) {
-        this.observadores[i].aoFinalizarSimulacao(this.maquina.getTempoAtual());
+    avisarEventoOcorrido(evento) {
+      for (let observador of this.observadores) {
+        observador.aoOcorrerEvento(evento, this.maquina.getTempoAtual());
       }
     }
     montarRestaurante(configuracao) {
       let salao = new Salao(configuracao.salao.quantidadeMesas);
       let estacoes = [];
-      for (let i = 0; i < configuracao.cozinha.estacoes.length; i++) {
-        let e = configuracao.cozinha.estacoes[i];
+      for (let e of configuracao.cozinha.estacoes) {
         estacoes.push(new Estacao(e.id, e.nome, e.vagas));
       }
       let cozinha = new Cozinha(estacoes);
@@ -1194,11 +1166,10 @@ var SimulaRestNucleo = (() => {
     }
     montarCardapio(configuracao) {
       let pratos = [];
-      for (let i = 0; i < configuracao.cardapio.length; i++) {
-        let p = configuracao.cardapio[i];
+      for (let p of configuracao.cardapio) {
         let etapas = [];
-        for (let j = 0; j < p.etapas.length; j++) {
-          etapas.push(new EtapaPreparo(p.etapas[j].estacaoId, p.etapas[j].duracaoMinutos));
+        for (let e of p.etapas) {
+          etapas.push(new EtapaPreparo(e.estacaoId, e.duracaoMinutos));
         }
         pratos.push(new Prato(p.id, p.nome, p.probabilidade, etapas));
       }
@@ -1311,175 +1282,9 @@ var SimulaRestNucleo = (() => {
     }
     static exigirInteiro(valor, nome, minimo, maximo = Infinity) {
       if (!Number.isInteger(valor) || valor < minimo || valor > maximo) {
-        const faixa = maximo === Infinity ? `maior ou igual a ${minimo}` : `entre ${minimo} e ${maximo}`;
+        let faixa = maximo === Infinity ? `maior ou igual a ${minimo}` : `entre ${minimo} e ${maximo}`;
         throw new Error(`"${nome}" precisa ser um n\xFAmero inteiro ${faixa}.`);
       }
-    }
-  };
-
-  // src/observadores/ObservadorTela.ts
-  var ObservadorTela = class _ObservadorTela {
-    constructor(simulador) {
-      this.simulador = simulador;
-    }
-    simulador;
-    static {
-      __name(this, "ObservadorTela");
-    }
-    static MAXIMO_LOG = 40;
-    ocorrencias = [];
-    log = [];
-    perdidosVistos = 0;
-    aoOcorrerEvento(evento, instante) {
-      this.registrarNoLog(evento, instante);
-      const restaurante = this.simulador.getRestaurante();
-      if (evento instanceof ChegadaCliente) {
-        const perdidos = restaurante.getClientesPerdidosPorFaltaDeMesa();
-        if (perdidos > this.perdidosVistos) {
-          this.perdidosVistos = perdidos;
-          this.ocorrencias.push({ tipo: "perdido", clienteId: null, irritado: false });
-        }
-      } else if (evento instanceof ClienteTentaChamarGarcomParaPedido) {
-        if (evento.cliente.desistiu) {
-          this.ocorrencias.push({ tipo: "desistiu", clienteId: evento.cliente.id, irritado: false });
-        }
-      } else if (evento instanceof GarcomFinalizaCobranca) {
-        this.ocorrencias.push({
-          tipo: "saiu",
-          clienteId: evento.pedido.cliente.id,
-          irritado: evento.pedido.cliente.ficouIrritado
-        });
-      }
-    }
-    aoFinalizarSimulacao(instante) {
-      this.log.push(`${_ObservadorTela.formatarHora(instante)} FimDaSimulacao`);
-    }
-    // Monta a foto do restaurante agora. As ocorrências (saídas, perdas) só aparecem uma vez.
-    capturar(instante) {
-      const restaurante = this.simulador.getRestaurante();
-      const config = this.simulador.getConfiguracao();
-      const pendentes = this.simulador.getEventosPendentes();
-      const pratoDoCliente = this.descobrirPratosDosClientes(pendentes);
-      const mesas = restaurante.getMesas().map((m) => {
-        const c = m.getCliente();
-        let cliente = null;
-        if (c !== null) {
-          const p = pratoDoCliente.get(c.id);
-          cliente = {
-            id: c.id,
-            estado: EstadoCliente[c.getEstado()],
-            tentativas: c.getTentativas(),
-            irritado: c.ficouIrritado,
-            desistiu: c.desistiu,
-            prato: p ? _ObservadorTela.fotoDoPrato(p) : null
-          };
-        }
-        return { numero: m.numero, livre: m.estaLivre(), cliente };
-      });
-      const garcons = restaurante.getGarcons().map((g) => {
-        const foto2 = {
-          id: g.id,
-          livre: g.estaLivre(),
-          tarefa: null,
-          mesa: null,
-          inicio: 0,
-          duracao: 0,
-          prato: null
-        };
-        for (const ev of pendentes) {
-          if (ev instanceof GarcomFinalizaAnotacaoPedido && ev.garcom === g) {
-            foto2.tarefa = "anotando";
-            foto2.mesa = ev.mesa.numero;
-            foto2.duracao = config.equipe.tempoAnotarPedidoMinutos;
-            foto2.inicio = ev.getTempoEvento() - foto2.duracao;
-          } else if (ev instanceof GarcomFinalizaCobranca && ev.garcom === g) {
-            foto2.tarefa = "cobrando";
-            foto2.mesa = ev.pedido.mesa.numero;
-            foto2.duracao = config.equipe.tempoCobrarContaMinutos;
-            foto2.inicio = ev.getTempoEvento() - foto2.duracao;
-          } else if (ev instanceof GarcomLevaPratoParaMesa && ev.garcom === g) {
-            foto2.tarefa = "levando";
-            foto2.mesa = ev.pedido.mesa.numero;
-            foto2.duracao = config.equipe.tempoLevarPratoMinutos;
-            foto2.inicio = ev.getTempoEvento() - foto2.duracao;
-            foto2.prato = _ObservadorTela.fotoDoPrato(ev.pedido.prato);
-          }
-        }
-        return foto2;
-      });
-      const estacoes = restaurante.getCozinha().getEstacoes().map((e) => {
-        const ocupadas = [];
-        for (const ev of pendentes) {
-          if (ev instanceof FimPreparoNaEstacao && ev.pedido.getEtapaAtual().estacaoId === e.id) {
-            const duracao = ev.pedido.getEtapaAtual().duracaoMinutos;
-            ocupadas.push({
-              prato: _ObservadorTela.fotoDoPrato(ev.pedido.prato),
-              inicio: ev.getTempoEvento() - duracao,
-              duracao
-            });
-          }
-        }
-        return {
-          id: e.id,
-          nome: e.nome,
-          capacidade: e.capacidade,
-          ocupadas,
-          fila: e.getPedidosNaFila().map((p) => _ObservadorTela.fotoDoPrato(p.prato))
-        };
-      });
-      const bancada = restaurante.getCozinha().getPratosNaBancada().map((p) => _ObservadorTela.fotoDoPrato(p.prato));
-      const foto = {
-        instante,
-        tempoSimulacao: config.tempoSimulacaoMinutos,
-        terminou: this.simulador.terminou(),
-        mesas,
-        garcons,
-        estacoes,
-        bancada,
-        ocorrencias: this.ocorrencias,
-        ultimosEventos: this.log.slice(-10).reverse()
-      };
-      this.ocorrencias = [];
-      return foto;
-    }
-    // O Cliente não guarda o prato; ele está no evento agendado ou no pedido (fila, bancada).
-    descobrirPratosDosClientes(pendentes) {
-      const mapa = /* @__PURE__ */ new Map();
-      const guardarPedido = /* @__PURE__ */ __name((p) => mapa.set(p.cliente.id, p.prato), "guardarPedido");
-      for (const ev of pendentes) {
-        if (ev instanceof ClienteTentaChamarGarcomParaPedido || ev instanceof GarcomFinalizaAnotacaoPedido) {
-          mapa.set(ev.cliente.id, ev.prato);
-        } else if (ev instanceof ClienteTentaChamarGarcomParaConta || ev instanceof ClienteTerminaDeComer || ev instanceof GarcomFinalizaCobranca || ev instanceof GarcomLevaPratoParaMesa || ev instanceof FimPreparoNaEstacao) {
-          guardarPedido(ev.pedido);
-        }
-      }
-      const cozinha = this.simulador.getRestaurante().getCozinha();
-      for (const estacao of cozinha.getEstacoes()) {
-        estacao.getPedidosNaFila().forEach(guardarPedido);
-      }
-      cozinha.getPratosNaBancada().forEach(guardarPedido);
-      return mapa;
-    }
-    registrarNoLog(evento, instante) {
-      let texto = `${_ObservadorTela.formatarHora(instante)} ${evento.constructor.name}`;
-      if (evento instanceof ClienteTentaChamarGarcomParaPedido) {
-        texto += ` #${evento.cliente.id}`;
-      } else if (evento instanceof GarcomFinalizaAnotacaoPedido) {
-        texto += ` #${evento.cliente.id}`;
-      } else if ("pedido" in evento) {
-        texto += ` #${evento.pedido.cliente.id}`;
-      }
-      this.log.push(texto);
-      if (this.log.length > _ObservadorTela.MAXIMO_LOG) {
-        this.log.shift();
-      }
-    }
-    static fotoDoPrato(p) {
-      return { id: p.id, nome: p.nome };
-    }
-    static formatarHora(minutos) {
-      const m = Math.floor(minutos);
-      return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
     }
   };
 
@@ -2197,7 +2002,7 @@ var SimulaRestNucleo = (() => {
     A: cenarioA_default,
     B: cenarioB_default
   };
-  for (const chave of Object.keys(CENARIOS)) {
+  for (let chave of Object.keys(CENARIOS)) {
     try {
       CarregadorConfiguracao.validar(CENARIOS[chave]);
     } catch (erro) {
@@ -2229,13 +2034,13 @@ var SimulaRestNucleo = (() => {
   }
   __name(paraTela, "paraTela");
   function criar(chave, semente) {
-    const config = CENARIOS[chave];
+    let config = CENARIOS[chave];
     if (!config) {
       throw new Error(`Cen\xE1rio desconhecido: ${chave}`);
     }
-    const simulador = new Simulador(config, semente);
-    const tela = new ObservadorTela(simulador);
-    const coletor = new ColetorMetricas(simulador.getRestaurante());
+    let simulador = new Simulador(config, semente);
+    let tela = criarObservadorTela(simulador);
+    let coletor = new ColetorMetricas(simulador.getRestaurante());
     simulador.adicionarObservador(tela);
     simulador.adicionarObservador(coletor);
     simulador.iniciar();
