@@ -311,11 +311,11 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
 document.getElementById("play").onclick=e=>{playing=!playing;e.target.textContent=playing?"Pausar":"Continuar";e.target.classList.toggle("on",playing)};
 document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{speed=+b.dataset.v;document.querySelectorAll("[data-v]").forEach(x=>x.classList.toggle("on",x===b))});
 document.querySelector('[data-v="1"]').classList.add("on");
-document.getElementById("rst").onclick=()=>iniciar(nucleo.semente);document.getElementById("cen").onchange=()=>iniciar(nucleo.semente);
+document.getElementById("rst").onclick=()=>iniciar(nucleo.semente);document.getElementById("cen").onchange=()=>{semAtual=undefined;iniciar()};
 const dlg=document.getElementById("confirma"),campoSem=document.getElementById("semente");
 function abrirConfirma(){campoSem.value="";dlg.classList.add("aberto");dlg.setAttribute("aria-hidden","false");setTimeout(()=>campoSem.focus(),50)}
 function fecharConfirma(){dlg.classList.remove("aberto");dlg.setAttribute("aria-hidden","true")}
-function gerarNova(){const sm=normSemente(campoSem.value);fecharConfirma();iniciar(sm)}
+function gerarNova(){if(Number(campoSem.value)>2147483646){campoSem.value="";campoSem.placeholder="máximo: 2147483646";return}const sm=normSemente(campoSem.value);fecharConfirma();iniciar(sm)}
 document.getElementById("nova").onclick=abrirConfirma;
 document.getElementById("cOk").onclick=gerarNova;document.getElementById("cCancela").onclick=fecharConfirma;
 dlg.addEventListener("click",e=>{if(e.target===dlg)fecharConfirma()});
