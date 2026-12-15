@@ -28,24 +28,19 @@ export class MaquinaEventos {
             );
         }
 
-        // Procura a posição correta para inserir o novo evento.
-        // Eventos com o mesmo horário mantêm a ordem em que foram adicionados.
-        let posicao = this.filaEventos.length;
-
-        for (let i = 0; i < this.filaEventos.length; i++) {
-            if (this.filaEventos[i].getTempoEvento() > evento.getTempoEvento()) {
-                posicao = i;
-                break;
-            }
+        // Entra antes do primeiro evento mais tarde. Empates ficam na ordem de criação.
+        let posicao = 0;
+        while (posicao < this.filaEventos.length
+            && this.filaEventos[posicao].getTempoEvento() <= evento.getTempoEvento()) {
+            posicao++;
         }
 
-        // Insere o evento na posição encontrada.
         this.filaEventos.splice(posicao, 0, evento);
     }
 
     public processarProximoEvento(): Evento | null {
 
-        const evento = this.filaEventos.shift();
+        let evento = this.filaEventos.shift();
 
         if (!evento) {
             return null;
@@ -60,23 +55,8 @@ export class MaquinaEventos {
         return evento;
     }
 
-    public processarEventos(
-        aoProcessar?: (evento: Evento, tempo: number) => void
-    ): void {
-
-        let evento: Evento | null;
-
-        while ((evento = this.processarProximoEvento()) !== null) {
-            aoProcessar?.(evento, this.tempoAtual);
-        }
-    }
-
     public encerrar(): void {
         this.encerrada = true;
-    }
-
-    public isEncerrada(): boolean {
-        return this.encerrada;
     }
 
     // Horário do próximo evento da fila (null se não há mais nenhum). Não executa nada.
@@ -95,10 +75,5 @@ export class MaquinaEventos {
     // Retorna o tempo atual da simulação.
     public getTempoAtual(): number {
         return this.tempoAtual;
-    }
-
-    // Informa quantos eventos ainda aguardam execução.
-    public getQuantidadePendentes(): number {
-        return this.filaEventos.length;
     }
 }

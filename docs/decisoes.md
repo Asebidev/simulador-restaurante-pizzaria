@@ -37,7 +37,7 @@ Hoje o construtor é `Evento(timestamp, maquina, restaurante)`. Os eventos preci
 **Proposta:**
 - O **domínio acumula** os números que só ele sabe (tempo em fila e tamanho máximo da fila na `Estacao`, tempo ocupado no `Garcom`, espera na bancada na `Cozinha`) e expõe por getters.
 - O **`ColetorMetricas`** conta o que acontece pelo Observer e, no fim, lê os getters para montar o `Relatorio`.
-- Os eventos não conhecem o coletor. Quem notifica os observadores é o `Simulador`, pelo callback de `processarEventos`.
+- Os eventos não conhecem o coletor. Quem notifica os observadores é o `Simulador`, depois de cada `processarProximoEvento`.
 
 `[ ]` Confirmado
 
@@ -59,7 +59,7 @@ Hoje o construtor é `Evento(timestamp, maquina, restaurante)`. Os eventos preci
 - **Pastas sempre em minúsculo** (evita erro de maiúsculas e minúsculas entre Windows, Mac e Linux no Git).
 - Atributos `private` por padrão, com getters. Coleções nunca são devolvidas diretamente (devolver `readonly` ou cópia).
 - Sem `any`.
-- **Interfaces ficam em `src/contratos/`** (um arquivo por interface). Quem usa depende da interface, e as implementações ficam nas suas pastas (`motor/`, `observadores/`). `dominio/` só pode importar de `contratos/`, nunca de `motor/` ou `eventos/`.
+- **Interfaces ficam em `src/contratos/`** (um arquivo por interface). Quem usa depende da interface, e as implementações ficam nas suas pastas (`motor/`, `metricas/`, `ui/`). `dominio/` só pode importar de `contratos/`, nunca de `motor/` ou `eventos/`.
 
 `[ ]` Confirmado
 

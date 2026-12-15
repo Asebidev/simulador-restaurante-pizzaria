@@ -134,7 +134,7 @@ export class CarregadorConfiguracao {
 
     private static exigirInteiro(valor: number, nome: string, minimo: number, maximo: number = Infinity): void {
         if (!Number.isInteger(valor) || valor < minimo || valor > maximo) {
-            const faixa = maximo === Infinity
+            let faixa = maximo === Infinity
                 ? `maior ou igual a ${minimo}`
                 : `entre ${minimo} e ${maximo}`;
             throw new Error(`"${nome}" precisa ser um número inteiro ${faixa}.`);

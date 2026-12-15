@@ -38,7 +38,8 @@ window.SPRITES = {
     { arquivo: "sprites/cliente-miku.png",   quadros: 3, tamanho: 60, peso: 20 },
     { arquivo: "sprites/cliente-link.png",   quadros: 3, tamanho: 44, peso: 6 },
     { arquivo: "sprites/cliente-oguri.png",  quadros: 3, tamanho: 48, peso: 6 },
-    { arquivo: "sprites/cliente-felps.png",  quadros: 1, tamanho: 42, peso: 2 }
+    { arquivo: "sprites/cliente-felps.png",  quadros: 1, tamanho: 42, peso: 2 },
+    { arquivo: "sprites/pixpix.png",  quadros: 1, tamanho: 42, peso: 1 }
   ] },
   garcom:     { arquivo: "sprites/garcom.svg",     tamanho: 38 },   // sem imagem: usa o garçom desenhado
   cozinheiro: { arquivo: "sprites/cozinheiro.png", quadros: 3, tamanho: 48 },
