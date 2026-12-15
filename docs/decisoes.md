@@ -1,57 +1,54 @@
 # Decisões de Projeto (SimulaRest)
 
-Este arquivo registra as decisões combinadas pelo grupo. Antes de escrever código, cada ponto abaixo precisa ser discutido e marcado como **Confirmado**. Se algo mudar depois, atualize aqui e avise o grupo.
+Este arquivo registra as decisões combinadas pelo grupo e como cada uma ficou no código. Todas as decisões abaixo estão **confirmadas** e implementadas. Se algo mudar depois, atualize aqui e avise o grupo.
 
 **Status:** `[ ] pendente` / `[x] confirmado`
 
 ---
 
 ## 1. Unidade de tempo
-**Proposta:** minutos, com números decimais (o `configuracao.json` já usa `1.5`, `0.5` etc.).
+**Decisão:** minutos, com números decimais (o `configuracao.json` usa `1.5`, `0.5` etc.).
 - Todo `timestamp` de evento é em minutos desde o início da simulação.
 - Conversões (segundos para minutos) acontecem só na leitura da configuração.
 
-`[ ]` Confirmado
+`[x]` Confirmado
 
 ## 2. Como o evento acessa o gerador aleatório e a configuração
-Hoje o construtor é `Evento(timestamp, maquina, restaurante)`. Os eventos precisam sortear tempos (decisão, consumo, espera) e ler parâmetros (T_anotar, N_desistência etc.).
+O construtor de `Evento` recebe um 4º parâmetro: `Evento(timestamp, maquina, restaurante, contexto)`.
 
-- **Opção A (recomendada):** um 4º parâmetro, um objeto `ContextoSimulacao` com `configuracao` e `aleatorio`. O domínio continua sem conhecer nenhum dos dois.
-- **Opção B:** passar `configuracao` e `aleatorio` como dois parâmetros separados no construtor.
-- **Evitar:** guardar o gerador dentro do `Restaurante`, porque mistura sorteio (tempo) com o domínio passivo.
+- **Escolhida: Opção A.** O `ContextoSimulacao` (em `src/motor/`) reúne a `configuracao`, o `aleatorio` (`GeradorAleatorio`) e o `cardapio`. O domínio continua sem conhecer nenhum dos três.
+- **Descartado:** guardar o gerador dentro do `Restaurante`, porque mistura sorteio (tempo) com o domínio passivo.
 
 **Regra:** todo sorteio passa pelo `GeradorAleatorio` (com semente). Nunca usar `Math.random()`.
 
-`[ ]` Confirmado. Escolhida: ____
+`[x]` Confirmado. Escolhida: **Opção A**
 
 ## 3. Estados de Cliente e Mesa
-**Proposta:** `enum` para os estados, mais uma tabela de transições permitidas dentro de cada classe. Uma mudança inválida lança erro.
-- Mesa: Livre e Ocupada.
-- Cliente: os 8 estados do enunciado.
-- O enunciado aceita "padrão State **ou** máquina de estados", então o enum com validação é suficiente e mais simples de explicar na defesa.
-- Se o grupo preferir classes de estado, os arquivos já existem em `dominio/estados/`.
+- **Escolhida: `enum` com validação de transições.** O enunciado aceita "padrão State **ou** máquina de estados", e o enum é mais simples de explicar na defesa.
+- Mesa (`EstadoMesa`): `livre` e `ocupada`. `ocupar()` e `liberar()` lançam erro se a mesa já está no estado pedido.
+- Cliente (`EstadoCliente`): os 8 estados do enunciado. O método `mudarEstado()` consulta `podeMudarPara()` e lança erro em transição inválida.
+- Os enums ficam em `src/dominio/estados/`.
 
-`[ ]` Confirmado. Escolhida: ____
+`[x]` Confirmado. Escolhida: **enum com validação**
 
 ## 4. Como as métricas chegam ao `ColetorMetricas`
-**Proposta:**
 - O **domínio acumula** os números que só ele sabe (tempo em fila e tamanho máximo da fila na `Estacao`, tempo ocupado no `Garcom`, espera na bancada na `Cozinha`) e expõe por getters.
-- O **`ColetorMetricas`** conta o que acontece pelo Observer e, no fim, lê os getters para montar o `Relatorio`.
-- Os eventos não conhecem o coletor. Quem notifica os observadores é o `Simulador`, depois de cada `processarProximoEvento`.
+- O **`ColetorMetricas`** conta o que acontece pelo Observer (`IObservadorSimulacao`) e, no fim, lê os getters para montar o `Relatorio`.
+- Os eventos não conhecem o coletor. Quem notifica os observadores é o `Simulador`, depois de cada evento processado e ao finalizar a simulação.
 
-`[ ]` Confirmado
+`[x]` Confirmado
 
 ## 5. Fim da simulação
-**Proposta:** ao chegar em `tempoSimulacaoMinutos`, a `ChegadaCliente` deixa de agendar novas chegadas, mas a simulação continua até todos os clientes saírem (a fila de eventos esvazia).
+Ao chegar em `tempoSimulacaoMinutos`, a `ChegadaCliente` deixa de agendar novas chegadas, mas a simulação continua até todos os clientes saírem (a fila de eventos esvazia).
 - Assim "atendidos" e "tempo médio de permanência" não ficam distorcidos por clientes cortados no meio.
-- A regra deve aparecer no README e no relatório.
+- A regra aparece no README e no relatório. Por causa dela, o tempo total simulado passa de 360 min (469,52 min no Cenário A e 409,15 min no B).
 
-`[ ]` Confirmado. Dúvida para o professor: esta regra é aceita?
+`[x]` Confirmado. A dúvida para o professor continua na lista abaixo.
 
 ## 6. Perdas e desistências
-**Proposta:** o `Restaurante` guarda os contadores (cliente perdido por falta de mesa, desistente por falta de garçom) e expõe por getters. O coletor lê no fim.
+O `Restaurante` guarda os contadores (cliente perdido por falta de mesa, desistente por falta de garçom) e expõe por getters. O coletor lê no fim.
 
-`[ ]` Confirmado
+`[x]` Confirmado
 
 ## 7. Padrão de nomes e organização
 - Português, `camelCase` para métodos e atributos, `PascalCase` para classes.
@@ -61,7 +58,38 @@ Hoje o construtor é `Evento(timestamp, maquina, restaurante)`. Os eventos preci
 - Sem `any`.
 - **Interfaces ficam em `src/contratos/`** (um arquivo por interface). Quem usa depende da interface, e as implementações ficam nas suas pastas (`motor/`, `metricas/`, `ui/`). `dominio/` só pode importar de `contratos/`, nunca de `motor/` ou `eventos/`.
 
-`[ ]` Confirmado
+Verificado na versão final: nenhum arquivo de `src/dominio/` importa de `motor/` ou `eventos/`, não há `any` nem `Math.random()` em `src/`, e `npm run lint` passa sem avisos.
+
+`[x]` Confirmado
+
+## 8. Tema de pizzaria
+O restaurante é uma pizzaria. Os **ids** das estações continuam os do enunciado (`corte`, `churrasqueira`, `panelas`, `montagem`) para não quebrar a configuração, e os **nomes de exibição** seguem o tema:
+
+| Id | Nome na tela e no relatório |
+|---|---|
+| `corte` | Bancada de massa |
+| `churrasqueira` | Forno a lenha |
+| `panelas` | Fogão de molho |
+| `montagem` | Montagem |
+
+O cardápio também tem nomes de pizza (ex.: Pizza de Picanha, Pizza de Filé Mignon), mas os ids dos pratos e as etapas não mudaram.
+
+`[x]` Confirmado
+
+## 9. Critério do gargalo
+O gargalo é a estação onde os pratos esperam mais tempo, em média, para começar a ser preparados. Se duas empatarem, vale a que ficou mais tempo ocupada. Se nenhum prato precisou esperar, não há gargalo.
+- O critério é relativo: o diagnóstico sempre aponta a estação com a maior fila média, mesmo quando essa fila é pequena (ver Cenário B no relatório).
+- A `semente` é opcional no JSON.
+
+`[x]` Confirmado
+
+## 10. Interface e sprites
+- A tela (`ui/`) só recebe dados pelo Observer e nunca altera o Core.
+- As imagens ficam em `ui/sprites/` e são escolhidas em `ui/sprites.js`, sem recompilar. Animações são "faixas" (PNG com os quadros lado a lado), porque o canvas só desenha o 1º quadro de um GIF.
+- Todos os clientes se comportam igual: só o sprite muda, e cada um tem um **peso** (chance de ser sorteado, soma 100): comum 60%, Miku 20%, Link 6%, Oguri 6%, Rebecca 6% e Felps 2% (o mais raro). O sorteio é só visual e não mexe no gerador da simulação.
+- O garçom, o forno a lenha e a Miku usam as versões atualizadas dos sprites.
+
+`[x]` Confirmado
 
 ---
 
@@ -77,9 +105,9 @@ Hoje o construtor é `Evento(timestamp, maquina, restaurante)`. Os eventos preci
 - Na integração, cada pessoa explica a sua parte para o grupo. Todos precisam saber explicar qualquer trecho (defesa oral individual).
 
 ## Comparação justa entre cenários
-- Prato, tempo de decisão e uma semente de consumo são sorteados para toda chegada, mesmo sem mesa. Com a mesma semente, A e B recebem os mesmos clientes.
+- Prato, tempo de decisão e uma semente de consumo são sorteados para toda chegada, mesmo sem mesa. Com a mesma semente, A e B recebem os mesmos clientes (118 chegadas nos dois).
 - O tempo de consumo continua sorteado na entrega do prato (seção 4.5), com um gerador iniciado pela semente do cliente.
-- A tem 1 vaga no forno a lenha (churrasqueira no enunciado) e 2 garçons; B tem 3 vagas e 4 garçons. A vaga única explica a espera longa; a falta de garçons explica as desistências (zeradas no B, seção 10.1).
+- A tem 1 vaga no forno a lenha (`churrasqueira` no enunciado) e 2 garçons; B tem 3 vagas e 4 garçons. A vaga única explica a espera longa; a falta de garçons explica as desistências (4 no A, zeradas no B). Os resultados completos estão em `relatorio-cenarios.md`.
 
 ## Dúvidas para o professor
 - [ ] O cliente que sai irritado conta como "atendido com sucesso"?
@@ -90,5 +118,5 @@ Hoje o construtor é `Evento(timestamp, maquina, restaurante)`. Os eventos preci
 |---|---|
 | Salão, clientes e garçons | ____ |
 | Cozinha e pratos | ____ |
-| Motor, configuração e integração | ____ |
+| Motor, configuração e integração | Victor Ravel |
 | Métricas, interface e documentação | ____ |

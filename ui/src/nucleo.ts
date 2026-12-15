@@ -75,7 +75,7 @@ export function criar(chave: string, semente?: number): SimulacaoParaTela {
 
     let simulador = new Simulador(config, semente);
     let tela = criarObservadorTela(simulador);
-    let coletor = new ColetorMetricas(simulador.getRestaurante());
+    let coletor = new ColetorMetricas(simulador.getRestaurante(), simulador.semente);
     simulador.adicionarObservador(tela);
     simulador.adicionarObservador(coletor);
     simulador.iniciar();
