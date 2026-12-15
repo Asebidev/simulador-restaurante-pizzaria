@@ -315,7 +315,7 @@ document.getElementById("rst").onclick=()=>iniciar(nucleo.semente);document.getE
 const dlg=document.getElementById("confirma"),campoSem=document.getElementById("semente");
 function abrirConfirma(){campoSem.value="";dlg.classList.add("aberto");dlg.setAttribute("aria-hidden","false");setTimeout(()=>campoSem.focus(),50)}
 function fecharConfirma(){dlg.classList.remove("aberto");dlg.setAttribute("aria-hidden","true")}
-function gerarNova(){if(Number(campoSem.value)>2147483646){campoSem.value="";campoSem.placeholder="máximo: 2147483646";return}const sm=normSemente(campoSem.value);fecharConfirma();iniciar(sm)}
+function gerarNova(){if(document.getElementById("cOk").disabled)return;const sm=normSemente(campoSem.value);fecharConfirma();iniciar(sm)}
 document.getElementById("nova").onclick=abrirConfirma;
 document.getElementById("cOk").onclick=gerarNova;document.getElementById("cCancela").onclick=fecharConfirma;
 dlg.addEventListener("click",e=>{if(e.target===dlg)fecharConfirma()});
