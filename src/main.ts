@@ -25,7 +25,9 @@ try {
 }
 
 let simulador = new Simulador(configuracao);
-let coletor = new ColetorMetricas(simulador.getRestaurante());
+console.log(`Semente: ${simulador.semente}`);
+
+let coletor = new ColetorMetricas(simulador.getRestaurante(), simulador.semente);
 simulador.adicionarObservador(coletor);
 simulador.executar();
 

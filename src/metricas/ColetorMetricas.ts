@@ -19,7 +19,7 @@ export class ColetorMetricas implements IObservadorSimulacao {
     private somaPermanenciaMesa: number = 0;
     private relatorio: Relatorio | null = null;
 
-    constructor(private readonly restaurante: Restaurante) {}
+    constructor(private readonly restaurante: Restaurante, private readonly semente: number) {}
 
     public aoOcorrerEvento(evento: Evento, _instante: number): void {
         if (evento instanceof ChegadaCliente) {
@@ -57,6 +57,7 @@ export class ColetorMetricas implements IObservadorSimulacao {
         const estacoes = this.coletarMetricasEstacoes(cozinha.getEstacoes(), instante);
 
         const dados: DadosRelatorio = {
+            semente: this.semente,  
             tempoTotalSimulacao: instante,
             totalChegadas: this.totalChegadas,
             totalAtendidos: this.totalAtendidos,

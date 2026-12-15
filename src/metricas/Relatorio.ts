@@ -9,6 +9,7 @@ export interface MetricasEstacao {
 
 export interface DadosRelatorio {
     readonly tempoTotalSimulacao: number;
+    readonly semente: number;
     readonly totalChegadas: number;
     readonly totalAtendidos: number;
     readonly percentualAtendidos: number;
@@ -53,6 +54,7 @@ export class Relatorio {
         linhas.push('              RELATÓRIO DA SIMULAÇÃO (SimulaRest)           ');
         linhas.push('============================================================');
         linhas.push(`Tempo total simulado: ${d.tempoTotalSimulacao.toFixed(2)} min`);
+        linhas.push(`Semente utilizada: ${d.semente}`);
         linhas.push('');
 
         linhas.push('--- FLUXO DE CLIENTES ---');
