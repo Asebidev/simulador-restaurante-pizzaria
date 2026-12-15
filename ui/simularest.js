@@ -1238,7 +1238,9 @@ var SimulaRestNucleo = (() => {
       if (!c.salao || !c.equipe || !c.clientes || !c.cozinha || !c.cardapio) {
         throw new Error("Faltam se\xE7\xF5es no JSON: salao, equipe, clientes, cozinha e cardapio s\xE3o obrigat\xF3rias.");
       }
-      _CarregadorConfiguracao.exigirInteiro(c.semente, "semente", 1, 2147483646);
+      if (c.semente !== void 0) {
+        _CarregadorConfiguracao.exigirInteiro(c.semente, "semente", 1, 2147483646);
+      }
       _CarregadorConfiguracao.exigirPositivo(c.tempoSimulacaoMinutos, "tempoSimulacaoMinutos");
       _CarregadorConfiguracao.exigirInteiro(c.salao.quantidadeMesas, "salao.quantidadeMesas", 1);
       _CarregadorConfiguracao.exigirInteiro(c.equipe.quantidadeGarcons, "equipe.quantidadeGarcons", 1);
@@ -1536,7 +1538,7 @@ var SimulaRestNucleo = (() => {
           `GARGALO IDENTIFICADO: ${d.estacaoGargalo.nome} (ocupa\xE7\xE3o de ${this.formatarPorcentagem(d.estacaoGargalo.taxaOcupacao)} e tempo m\xE9dio em fila de ${d.estacaoGargalo.tempoMedioEmFila.toFixed(2)} min).`
         );
       } else {
-        linhas.push("Nenhum gargalo cr\xEDtico: nenhuma esta\xE7\xE3o operou com ocupa\xE7\xE3o pr\xF3xima de 100%.");
+        linhas.push("Nenhum gargalo: nenhum prato precisou esperar em fila.");
       }
       linhas.push("============================================================");
       return linhas.join("\n");
@@ -1550,7 +1552,7 @@ var SimulaRestNucleo = (() => {
   };
 
   // src/metricas/ColetorMetricas.ts
-  var ColetorMetricas = class _ColetorMetricas {
+  var ColetorMetricas = class {
     constructor(restaurante) {
       this.restaurante = restaurante;
     }
@@ -1558,7 +1560,6 @@ var SimulaRestNucleo = (() => {
     static {
       __name(this, "ColetorMetricas");
     }
-    static LIMIAR_OCUPACAO_GARGALO = 0.85;
     totalChegadas = 0;
     totalAtendidos = 0;
     clientesSatisfeitos = 0;
@@ -1654,7 +1655,7 @@ var SimulaRestNucleo = (() => {
       let gargalo = null;
       for (let i = 0; i < estacoes.length; i++) {
         const atual = estacoes[i];
-        if (atual.taxaOcupacao < _ColetorMetricas.LIMIAR_OCUPACAO_GARGALO) {
+        if (atual.tempoMedioEmFila === 0) {
           continue;
         }
         if (gargalo === null || atual.tempoMedioEmFila > gargalo.tempoMedioEmFila || atual.tempoMedioEmFila === gargalo.tempoMedioEmFila && atual.taxaOcupacao > gargalo.taxaOcupacao) {

@@ -9,7 +9,6 @@ import { GarcomFinalizaCobranca } from '../eventos/GarcomFinalizaCobranca';
 import { DadosRelatorio, MetricasEstacao, Relatorio } from './Relatorio';
 
 export class ColetorMetricas implements IObservadorSimulacao {
-    private static readonly LIMIAR_OCUPACAO_GARGALO = 0.85;
 
     private totalChegadas: number = 0;
     private totalAtendidos: number = 0;
@@ -125,7 +124,7 @@ export class ColetorMetricas implements IObservadorSimulacao {
 
         for (let i = 0; i < estacoes.length; i++) {
             const atual = estacoes[i];
-            if (atual.taxaOcupacao < ColetorMetricas.LIMIAR_OCUPACAO_GARGALO) {
+            if (atual.tempoMedioEmFila === 0) {
                 continue;
             }
 

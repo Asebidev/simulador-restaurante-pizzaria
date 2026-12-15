@@ -19,7 +19,7 @@ export interface PratoConfig {
 }
 
 export interface Configuracao {
-    semente: number;
+    semente?: number;
     tempoSimulacaoMinutos: number;
     salao: {
         quantidadeMesas: number;
