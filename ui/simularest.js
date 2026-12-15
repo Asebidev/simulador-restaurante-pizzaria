@@ -1482,74 +1482,70 @@ var SimulaRestNucleo = (() => {
   };
 
   // src/metricas/Relatorio.ts
-  var Relatorio = class _Relatorio {
-    constructor(instante, totalChegadas, atendidos, perdidosPorFaltaDeMesa, desistentesPorFaltaDeGarcom, satisfeitos, irritadosNaConta, esperaMediaPeloPratoMinutos, permanenciaMediaMinutos, estacoes, gargalo, ocupacaoMediaGarconsPercentual, esperaMediaNaBancadaMinutos) {
-      this.instante = instante;
-      this.totalChegadas = totalChegadas;
-      this.atendidos = atendidos;
-      this.perdidosPorFaltaDeMesa = perdidosPorFaltaDeMesa;
-      this.desistentesPorFaltaDeGarcom = desistentesPorFaltaDeGarcom;
-      this.satisfeitos = satisfeitos;
-      this.irritadosNaConta = irritadosNaConta;
-      this.esperaMediaPeloPratoMinutos = esperaMediaPeloPratoMinutos;
-      this.permanenciaMediaMinutos = permanenciaMediaMinutos;
-      this.estacoes = estacoes;
-      this.gargalo = gargalo;
-      this.ocupacaoMediaGarconsPercentual = ocupacaoMediaGarconsPercentual;
-      this.esperaMediaNaBancadaMinutos = esperaMediaNaBancadaMinutos;
-    }
-    instante;
-    totalChegadas;
-    atendidos;
-    perdidosPorFaltaDeMesa;
-    desistentesPorFaltaDeGarcom;
-    satisfeitos;
-    irritadosNaConta;
-    esperaMediaPeloPratoMinutos;
-    permanenciaMediaMinutos;
-    estacoes;
-    gargalo;
-    ocupacaoMediaGarconsPercentual;
-    esperaMediaNaBancadaMinutos;
+  var Relatorio = class {
     static {
       __name(this, "Relatorio");
     }
-    // Porcentagem sobre o total de chegadas (0 se ninguém chegou ainda).
-    percentualDasChegadas(quantidade) {
-      return _Relatorio.percentual(quantidade, this.totalChegadas);
+    dados;
+    constructor(dados) {
+      this.dados = {
+        ...dados,
+        estacoes: dados.estacoes.slice()
+      };
     }
-    // Porcentagem sobre os clientes atendidos (satisfeitos e irritados).
-    percentualDosAtendidos(quantidade) {
-      return _Relatorio.percentual(quantidade, this.atendidos);
+    getDados() {
+      return {
+        ...this.dados,
+        estacoes: this.dados.estacoes.slice()
+      };
     }
-    static percentual(parte, total) {
-      return total == 0 ? 0 : parte / total * 100;
-    }
-    // Texto para o terminal.
-    formatar() {
-      const f = /* @__PURE__ */ __name((n) => n.toFixed(1), "f");
+    formatarTexto() {
+      const d = this.dados;
       const linhas = [];
-      linhas.push(`===== Relat\xF3rio da simula\xE7\xE3o (${f(this.instante)} min) =====`);
-      linhas.push(`Chegadas: ${this.totalChegadas}`);
-      linhas.push(`Atendidos: ${this.atendidos}`);
-      linhas.push(`Perdidos por falta de mesa: ${this.perdidosPorFaltaDeMesa} (${f(this.percentualDasChegadas(this.perdidosPorFaltaDeMesa))}%)`);
-      linhas.push(`Desistiram por falta de gar\xE7om: ${this.desistentesPorFaltaDeGarcom} (${f(this.percentualDasChegadas(this.desistentesPorFaltaDeGarcom))}%)`);
-      linhas.push(`Satisfeitos: ${this.satisfeitos} (${f(this.percentualDosAtendidos(this.satisfeitos))}%)`);
-      linhas.push(`Irritados na conta: ${this.irritadosNaConta} (${f(this.percentualDosAtendidos(this.irritadosNaConta))}%)`);
-      linhas.push(`Espera m\xE9dia pelo prato: ${f(this.esperaMediaPeloPratoMinutos)} min`);
-      linhas.push(`Perman\xEAncia m\xE9dia na mesa: ${f(this.permanenciaMediaMinutos)} min`);
+      linhas.push("============================================================");
+      linhas.push("              RELAT\xD3RIO DA SIMULA\xC7\xC3O (SimulaRest)           ");
+      linhas.push("============================================================");
+      linhas.push(`Tempo total simulado: ${d.tempoTotalSimulacao.toFixed(2)} min`);
       linhas.push("");
-      linhas.push("Esta\xE7\xE3o                  Ocupa\xE7\xE3o   Fila m\xE9dia   Fila m\xE1x.");
-      for (const e of this.estacoes) {
-        linhas.push(
-          `${e.nome.padEnd(24)} ${(f(e.taxaOcupacaoPercentual) + "%").padStart(8)}   ${(f(e.tempoMedioEmFilaMinutos) + " min").padStart(10)}   ${String(e.tamanhoMaximoFila).padStart(9)}`
-        );
+      linhas.push("--- FLUXO DE CLIENTES ---");
+      linhas.push(`Total de chegadas:              ${d.totalChegadas}`);
+      linhas.push(`Atendidos at\xE9 o pagamento:      ${d.totalAtendidos} (${this.formatarPorcentagem(d.percentualAtendidos)})`);
+      linhas.push(`Perdidos por falta de mesa:     ${d.perdidosPorFaltaDeMesa} (${this.formatarPorcentagem(d.percentualPerdidos)})`);
+      linhas.push(`Desistentes por falta gar\xE7om:   ${d.desistentesPorFaltaDeGarcom} (${this.formatarPorcentagem(d.percentualDesistentes)})`);
+      linhas.push(`Clientes satisfeitos:           ${d.clientesSatisfeitos} (${this.formatarPorcentagem(d.percentualSatisfeitos)} dos atendidos)`);
+      linhas.push(`Clientes irritados:             ${d.clientesIrritados} (${this.formatarPorcentagem(d.percentualIrritados)} dos atendidos)`);
+      linhas.push("");
+      linhas.push("--- TEMPOS E ATENDIMENTO ---");
+      linhas.push(`Espera m\xE9dia pelo prato:        ${d.tempoMedioEsperaPrato.toFixed(2)} min`);
+      linhas.push(`Perman\xEAncia m\xE9dia na mesa:      ${d.tempoMedioPermanenciaMesa.toFixed(2)} min`);
+      linhas.push(`Espera m\xE9dia na bancada:        ${d.tempoMedioEsperaBancada.toFixed(2)} min`);
+      linhas.push(`Ocupa\xE7\xE3o m\xE9dia dos gar\xE7ons:     ${this.formatarPorcentagem(d.taxaMediaOcupacaoGarcons)}`);
+      linhas.push("");
+      linhas.push("--- ESTA\xC7\xD5ES DA COZINHA ---");
+      for (let i = 0; i < d.estacoes.length; i++) {
+        const e = d.estacoes[i];
+        const ehGargalo = d.estacaoGargalo !== null && d.estacaoGargalo.id === e.id;
+        const marcador = ehGargalo ? " [GARGALO]" : "";
+        linhas.push(`\u2022 ${e.nome} (${e.id}, ${e.capacidade} vagas)${marcador}`);
+        linhas.push(`  Ocupa\xE7\xE3o: ${this.formatarPorcentagem(e.taxaOcupacao)} | Fila m\xE9dia: ${e.tempoMedioEmFila.toFixed(2)} min | Fila m\xE1x: ${e.tamanhoMaximoFila}`);
       }
       linhas.push("");
-      linhas.push(this.gargalo !== null ? `Gargalo cr\xEDtico: ${this.gargalo}` : "Gargalo cr\xEDtico: nenhum (nenhuma esta\xE7\xE3o com fila e ocupa\xE7\xE3o pr\xF3xima de 100%)");
-      linhas.push(`Ocupa\xE7\xE3o m\xE9dia dos gar\xE7ons: ${f(this.ocupacaoMediaGarconsPercentual)}%`);
-      linhas.push(`Espera m\xE9dia do prato na bancada: ${f(this.esperaMediaNaBancadaMinutos)} min`);
+      linhas.push("--- DIAGN\xD3STICO DO GARGALO ---");
+      if (d.estacaoGargalo !== null) {
+        linhas.push(
+          `GARGALO IDENTIFICADO: ${d.estacaoGargalo.nome} (ocupa\xE7\xE3o de ${this.formatarPorcentagem(d.estacaoGargalo.taxaOcupacao)} e tempo m\xE9dio em fila de ${d.estacaoGargalo.tempoMedioEmFila.toFixed(2)} min).`
+        );
+      } else {
+        linhas.push("Nenhum gargalo cr\xEDtico: nenhuma esta\xE7\xE3o operou com ocupa\xE7\xE3o pr\xF3xima de 100%.");
+      }
+      linhas.push("============================================================");
       return linhas.join("\n");
+    }
+    imprimir() {
+      console.log(this.formatarTexto());
+    }
+    formatarPorcentagem(taxa) {
+      return `${(taxa * 100).toFixed(2)}%`;
     }
   };
 
@@ -1562,79 +1558,116 @@ var SimulaRestNucleo = (() => {
     static {
       __name(this, "ColetorMetricas");
     }
-    // Ocupação (em %) a partir da qual uma estação com fila conta como gargalo ("próxima de 100%").
-    static LIMIAR_OCUPACAO_GARGALO = 80;
+    static LIMIAR_OCUPACAO_GARGALO = 0.85;
     totalChegadas = 0;
-    atendidos = 0;
-    irritados = 0;
-    somaEsperaPeloPrato = 0;
-    quantidadeDePratosEntregues = 0;
-    somaPermanencia = 0;
-    instanteFinal = 0;
-    aoOcorrerEvento(evento, instante) {
-      this.instanteFinal = instante;
+    totalAtendidos = 0;
+    clientesSatisfeitos = 0;
+    clientesIrritados = 0;
+    pratosEntregues = 0;
+    somaEsperaPrato = 0;
+    somaPermanenciaMesa = 0;
+    relatorio = null;
+    aoOcorrerEvento(evento, _instante) {
       if (evento instanceof ChegadaCliente) {
         this.totalChegadas++;
-      } else if (evento instanceof GarcomLevaPratoParaMesa) {
-        this.somaEsperaPeloPrato += evento.getEsperaPeloPrato();
-        this.quantidadeDePratosEntregues++;
-      } else if (evento instanceof GarcomFinalizaCobranca) {
-        this.atendidos++;
-        this.somaPermanencia += evento.getTempoDePermanencia();
+        return;
+      }
+      if (evento instanceof GarcomLevaPratoParaMesa) {
+        this.pratosEntregues++;
+        this.somaEsperaPrato += evento.getEsperaPeloPrato();
+        return;
+      }
+      if (evento instanceof GarcomFinalizaCobranca) {
+        this.totalAtendidos++;
+        this.somaPermanenciaMesa += evento.getTempoDePermanencia();
         if (evento.pedido.cliente.ficouIrritado) {
-          this.irritados++;
+          this.clientesIrritados++;
+        } else {
+          this.clientesSatisfeitos++;
         }
       }
     }
     aoFinalizarSimulacao(instante) {
-      this.instanteFinal = instante;
+      this.relatorio = this.gerarRelatorio(instante);
     }
-    // Pode ser chamado a qualquer momento (a tela chama com o relógio atual; o terminal chama no fim).
-    gerarRelatorio(instante = this.instanteFinal) {
+    // Monta o relatório com os números até o instante informado (a tela usa durante a simulação).
+    gerarRelatorio(instante) {
+      const perdidos = this.restaurante.getClientesPerdidosPorFaltaDeMesa();
+      const desistentes = this.restaurante.getClientesDesistentesPorFaltaDeGarcom();
       const cozinha = this.restaurante.getCozinha();
-      const garcons = this.restaurante.getGarcons();
-      const estacoes = cozinha.getEstacoes().map((e) => ({
-        id: e.id,
-        nome: e.nome,
-        taxaOcupacaoPercentual: e.getTaxaOcupacao(instante) * 100,
-        tempoMedioEmFilaMinutos: e.getTempoMedioEmFila(),
-        tamanhoMaximoFila: e.getTamanhoMaximoFila()
-      }));
-      let tempoOcupadoDosGarcons = 0;
-      for (const g of garcons) {
-        tempoOcupadoDosGarcons += g.getTempoOcupadoAte(instante);
-      }
-      const ocupacaoGarcons = instante > 0 ? tempoOcupadoDosGarcons / (garcons.length * instante) * 100 : 0;
-      return new Relatorio(
-        instante,
-        this.totalChegadas,
-        this.atendidos,
-        this.restaurante.getClientesPerdidosPorFaltaDeMesa(),
-        this.restaurante.getClientesDesistentesPorFaltaDeGarcom(),
-        this.atendidos - this.irritados,
-        this.irritados,
-        this.quantidadeDePratosEntregues == 0 ? 0 : this.somaEsperaPeloPrato / this.quantidadeDePratosEntregues,
-        this.atendidos == 0 ? 0 : this.somaPermanencia / this.atendidos,
+      const estacoes = this.coletarMetricasEstacoes(cozinha.getEstacoes(), instante);
+      const dados = {
+        tempoTotalSimulacao: instante,
+        totalChegadas: this.totalChegadas,
+        totalAtendidos: this.totalAtendidos,
+        percentualAtendidos: this.dividirSeguro(this.totalAtendidos, this.totalChegadas),
+        perdidosPorFaltaDeMesa: perdidos,
+        percentualPerdidos: this.dividirSeguro(perdidos, this.totalChegadas),
+        desistentesPorFaltaDeGarcom: desistentes,
+        percentualDesistentes: this.dividirSeguro(desistentes, this.totalChegadas),
+        clientesSatisfeitos: this.clientesSatisfeitos,
+        percentualSatisfeitos: this.dividirSeguro(this.clientesSatisfeitos, this.totalAtendidos),
+        clientesIrritados: this.clientesIrritados,
+        percentualIrritados: this.dividirSeguro(this.clientesIrritados, this.totalAtendidos),
+        tempoMedioEsperaPrato: this.dividirSeguro(this.somaEsperaPrato, this.pratosEntregues),
+        tempoMedioPermanenciaMesa: this.dividirSeguro(this.somaPermanenciaMesa, this.totalAtendidos),
+        tempoMedioEsperaBancada: cozinha.getTempoMedioEsperaNaBancada(),
+        taxaMediaOcupacaoGarcons: this.calcularOcupacaoGarcons(this.restaurante.getGarcons(), instante),
         estacoes,
-        _ColetorMetricas.acharGargalo(estacoes),
-        ocupacaoGarcons,
-        cozinha.getTempoMedioEsperaNaBancada()
-      );
+        estacaoGargalo: this.identificarGargalo(estacoes)
+      };
+      return new Relatorio(dados);
     }
-    // Gargalo = estação com o maior tempo médio de fila entre as que estão com ocupação próxima de 100%
-    // (a partir de LIMIAR_OCUPACAO_GARGALO). Empate: vence a de maior ocupação.
-    // Se nenhuma estação atende a esse critério, não existe gargalo.
-    static acharGargalo(estacoes) {
-      let escolhida = null;
-      for (const e of estacoes) {
-        if (e.tempoMedioEmFilaMinutos <= 0 || e.taxaOcupacaoPercentual < _ColetorMetricas.LIMIAR_OCUPACAO_GARGALO) {
+    getRelatorio() {
+      if (this.relatorio === null) {
+        throw new Error("O relat\xF3rio s\xF3 fica dispon\xEDvel ap\xF3s o fim da simula\xE7\xE3o.");
+      }
+      return this.relatorio;
+    }
+    coletarMetricasEstacoes(estacoes, instanteFinal) {
+      const resultado = [];
+      for (let i = 0; i < estacoes.length; i++) {
+        const estacao = estacoes[i];
+        resultado.push({
+          id: estacao.id,
+          nome: estacao.nome,
+          capacidade: estacao.capacidade,
+          taxaOcupacao: estacao.getTaxaOcupacao(instanteFinal),
+          tempoMedioEmFila: estacao.getTempoMedioEmFila(),
+          tamanhoMaximoFila: estacao.getTamanhoMaximoFila()
+        });
+      }
+      return resultado;
+    }
+    calcularOcupacaoGarcons(garcons, instanteFinal) {
+      if (garcons.length === 0 || instanteFinal <= 0) {
+        return 0;
+      }
+      let tempoTotalOcupado = 0;
+      for (let i = 0; i < garcons.length; i++) {
+        tempoTotalOcupado += garcons[i].getTempoOcupadoAte(instanteFinal);
+      }
+      return tempoTotalOcupado / (garcons.length * instanteFinal);
+    }
+    // Critério do projeto: estação com maior tempo médio em fila e ocupação próxima de 100%.
+    identificarGargalo(estacoes) {
+      let gargalo = null;
+      for (let i = 0; i < estacoes.length; i++) {
+        const atual = estacoes[i];
+        if (atual.taxaOcupacao < _ColetorMetricas.LIMIAR_OCUPACAO_GARGALO) {
           continue;
         }
-        if (escolhida === null || e.tempoMedioEmFilaMinutos > escolhida.tempoMedioEmFilaMinutos || e.tempoMedioEmFilaMinutos == escolhida.tempoMedioEmFilaMinutos && e.taxaOcupacaoPercentual > escolhida.taxaOcupacaoPercentual) {
-          escolhida = e;
+        if (gargalo === null || atual.tempoMedioEmFila > gargalo.tempoMedioEmFila || atual.tempoMedioEmFila === gargalo.tempoMedioEmFila && atual.taxaOcupacao > gargalo.taxaOcupacao) {
+          gargalo = atual;
         }
       }
-      return escolhida === null ? null : escolhida.nome;
+      return gargalo;
+    }
+    dividirSeguro(numerador, denominador) {
+      if (denominador <= 0) {
+        return 0;
+      }
+      return numerador / denominador;
     }
   };
 
@@ -2170,6 +2203,30 @@ var SimulaRestNucleo = (() => {
       throw new Error(`Cen\xE1rio "${chave}" inv\xE1lido: ${erro instanceof Error ? erro.message : String(erro)}`);
     }
   }
+  function paraTela(d) {
+    return {
+      instante: d.tempoTotalSimulacao,
+      totalChegadas: d.totalChegadas,
+      atendidos: d.totalAtendidos,
+      perdidosPorFaltaDeMesa: d.perdidosPorFaltaDeMesa,
+      desistentesPorFaltaDeGarcom: d.desistentesPorFaltaDeGarcom,
+      satisfeitos: d.clientesSatisfeitos,
+      irritadosNaConta: d.clientesIrritados,
+      esperaMediaPeloPratoMinutos: d.tempoMedioEsperaPrato,
+      permanenciaMediaMinutos: d.tempoMedioPermanenciaMesa,
+      esperaMediaNaBancadaMinutos: d.tempoMedioEsperaBancada,
+      ocupacaoMediaGarconsPercentual: d.taxaMediaOcupacaoGarcons * 100,
+      gargalo: d.estacaoGargalo?.nome ?? null,
+      estacoes: d.estacoes.map((e) => ({
+        id: e.id,
+        nome: e.nome,
+        taxaOcupacaoPercentual: e.taxaOcupacao * 100,
+        tempoMedioEmFilaMinutos: e.tempoMedioEmFila,
+        tamanhoMaximoFila: e.tamanhoMaximoFila
+      }))
+    };
+  }
+  __name(paraTela, "paraTela");
   function criar(chave, semente) {
     const config = CENARIOS[chave];
     if (!config) {
@@ -2187,7 +2244,7 @@ var SimulaRestNucleo = (() => {
       avancarAte: /* @__PURE__ */ __name((instante) => simulador.avancarAte(instante), "avancarAte"),
       terminou: /* @__PURE__ */ __name(() => simulador.terminou(), "terminou"),
       foto: /* @__PURE__ */ __name((instante) => tela.capturar(instante), "foto"),
-      relatorio: /* @__PURE__ */ __name((instante) => coletor.gerarRelatorio(instante), "relatorio")
+      relatorio: /* @__PURE__ */ __name((instante) => paraTela(coletor.gerarRelatorio(instante).getDados()), "relatorio")
     };
   }
   __name(criar, "criar");

@@ -7,7 +7,7 @@ import { CarregadorConfiguracao } from '../../src/config/CarregadorConfiguracao'
 import { ObservadorTela } from '../../src/observadores/ObservadorTela';
 import { SnapshotRestaurante } from '../../src/observadores/SnapshotRestaurante';
 import { ColetorMetricas } from '../../src/metricas/ColetorMetricas';
-import { Relatorio } from '../../src/metricas/Relatorio';
+import { DadosRelatorio } from '../../src/metricas/Relatorio';
 import padrao from '../../configuracao.json';
 import cenarioA from '../../cenarios/cenarioA.json';
 import cenarioB from '../../cenarios/cenarioB.json';
@@ -27,13 +27,38 @@ for (const chave of Object.keys(CENARIOS)) {
     }
 }
 
+// Formato que o ui/tela.js espera: porcentagens de 0 a 100 e o gargalo pelo nome.
+function paraTela(d: DadosRelatorio) {
+    return {
+        instante: d.tempoTotalSimulacao,
+        totalChegadas: d.totalChegadas,
+        atendidos: d.totalAtendidos,
+        perdidosPorFaltaDeMesa: d.perdidosPorFaltaDeMesa,
+        desistentesPorFaltaDeGarcom: d.desistentesPorFaltaDeGarcom,
+        satisfeitos: d.clientesSatisfeitos,
+        irritadosNaConta: d.clientesIrritados,
+        esperaMediaPeloPratoMinutos: d.tempoMedioEsperaPrato,
+        permanenciaMediaMinutos: d.tempoMedioPermanenciaMesa,
+        esperaMediaNaBancadaMinutos: d.tempoMedioEsperaBancada,
+        ocupacaoMediaGarconsPercentual: d.taxaMediaOcupacaoGarcons * 100,
+        gargalo: d.estacaoGargalo?.nome ?? null,
+        estacoes: d.estacoes.map(e => ({
+            id: e.id,
+            nome: e.nome,
+            taxaOcupacaoPercentual: e.taxaOcupacao * 100,
+            tempoMedioEmFilaMinutos: e.tempoMedioEmFila,
+            tamanhoMaximoFila: e.tamanhoMaximoFila
+        }))
+    };
+}
+
 export interface SimulacaoParaTela {
     semente: number;
     config: Configuracao;
     avancarAte(instante: number): void;
     terminou(): boolean;
     foto(instante: number): SnapshotRestaurante;
-    relatorio(instante: number): Relatorio;
+    relatorio(instante: number): ReturnType<typeof paraTela>;
 }
 
 export function criar(chave: string, semente?: number): SimulacaoParaTela {
@@ -55,6 +80,6 @@ export function criar(chave: string, semente?: number): SimulacaoParaTela {
         avancarAte: (instante) => simulador.avancarAte(instante),
         terminou: () => simulador.terminou(),
         foto: (instante) => tela.capturar(instante),
-        relatorio: (instante) => coletor.gerarRelatorio(instante)
+        relatorio: (instante) => paraTela(coletor.gerarRelatorio(instante).getDados())
     };
 }

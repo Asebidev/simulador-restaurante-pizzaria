@@ -47,6 +47,11 @@ export class ColetorMetricas implements IObservadorSimulacao {
     }
 
     public aoFinalizarSimulacao(instante: number): void {
+        this.relatorio = this.gerarRelatorio(instante);
+    }
+
+    // Monta o relatório com os números até o instante informado (a tela usa durante a simulação).
+    public gerarRelatorio(instante: number): Relatorio {
         const perdidos = this.restaurante.getClientesPerdidosPorFaltaDeMesa();
         const desistentes = this.restaurante.getClientesDesistentesPorFaltaDeGarcom();
         const cozinha = this.restaurante.getCozinha();
@@ -73,7 +78,7 @@ export class ColetorMetricas implements IObservadorSimulacao {
             estacaoGargalo: this.identificarGargalo(estacoes)
         };
 
-        this.relatorio = new Relatorio(dados);
+        return new Relatorio(dados);
     }
 
     public getRelatorio(): Relatorio {
@@ -108,7 +113,7 @@ export class ColetorMetricas implements IObservadorSimulacao {
 
         let tempoTotalOcupado = 0;
         for (let i = 0; i < garcons.length; i++) {
-            tempoTotalOcupado += garcons[i].getTempoTotalOcupado();
+            tempoTotalOcupado += garcons[i].getTempoOcupadoAte(instanteFinal);
         }
 
         return tempoTotalOcupado / (garcons.length * instanteFinal);
