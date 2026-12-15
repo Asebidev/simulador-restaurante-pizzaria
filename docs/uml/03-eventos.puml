@@ -1,0 +1,126 @@
+@startuml 03-eventos
+skinparam dpi 100
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 22
+skinparam titleFontSize 36
+skinparam classFontSize 26
+skinparam classAttributeFontSize 20
+skinparam classStereotypeFontSize 18
+skinparam packageFontSize 28
+skinparam arrowFontSize 20
+skinparam legendFontSize 20
+skinparam roundCorner 14
+skinparam shadowing false
+skinparam nodesep 50
+skinparam ranksep 70
+skinparam classAttributeIconSize 0
+skinparam ArrowThickness 2.4
+skinparam ClassBorderThickness 2.4
+skinparam PackageBorderThickness 3
+skinparam PackageStyle rectangle
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #37474F
+skinparam ArrowColor #263238
+skinparam ClassHeaderBackgroundColor #ECEFF1
+hide empty members
+
+skinparam nodesep 45
+skinparam ranksep 90
+title **Eventos da simulação (herança e encadeamento)**\nCada evento, ao ser processado, agenda o próximo na MaquinaEventos
+
+class MaquinaEventos #FFF8E1 {
+  -filaEventos: Evento[]
+  -tempoAtual: number
+  +adicionarEvento(evento: Evento): void
+  +processarProximoEvento(): Evento | null
+}
+class Restaurante #F1F8E9
+class ContextoSimulacao #FFF8E1 {
+  +configuracao
+  +aleatorio
+  +cardapio
+}
+
+abstract class Evento #FFCDD2 {
+  #tempoEvento: number
+  #maquina: MaquinaEventos
+  #restaurante: Restaurante
+  #contexto: ContextoSimulacao
+  +getTempoEvento(): number
+  +{abstract} processarEvento(): void
+}
+
+class "1. ChegadaCliente" as ChegadaCliente #FFF5F5 {
+  +processarEvento(): void
+  ..regra..
+  agenda também a próxima\nChegadaCliente (se dentro\ndo horário de funcionamento)
+}
+class "2. ClienteTentaChamarGarcomParaPedido" as ClienteTentaChamarGarcomParaPedido #FFF5F5 {
+  +cliente: Cliente
+  +mesa: Mesa
+  +prato: Prato
+  +processarEvento(): void
+}
+class "3. GarcomFinalizaAnotacaoPedido" as GarcomFinalizaAnotacaoPedido #FFF5F5 {
+  +garcom: Garcom
+  +cliente: Cliente
+  +mesa: Mesa
+  +prato: Prato
+  +processarEvento(): void
+}
+class "4. FimPreparoNaEstacao" as FimPreparoNaEstacao #FFF5F5 {
+  +pedido: Pedido
+  +processarEvento(): void
+  +{static} entrarNaEstacao(...): void
+}
+class "5. GarcomLevaPratoParaMesa" as GarcomLevaPratoParaMesa #FFF5F5 {
+  +garcom: Garcom
+  +pedido: Pedido
+  +processarEvento(): void
+  +getEsperaPeloPrato(): number
+  +{static} garcomTerminouTarefa(...): void
+  +{static} pratoChegouNaBancada(...): void
+}
+class "6. ClienteTerminaDeComer" as ClienteTerminaDeComer #FFF5F5 {
+  +pedido: Pedido
+  +processarEvento(): void
+}
+class "7. ClienteTentaChamarGarcomParaConta" as ClienteTentaChamarGarcomParaConta #FFF5F5 {
+  +pedido: Pedido
+  +processarEvento(): void
+}
+class "8. GarcomFinalizaCobranca" as GarcomFinalizaCobranca #FFF5F5 {
+  +garcom: Garcom
+  +pedido: Pedido
+  +processarEvento(): void
+  +getTempoDePermanencia(): number
+}
+
+Evento -left-> MaquinaEventos
+Evento -left-> Restaurante
+Evento -left-> ContextoSimulacao
+
+Evento <|-up- ChegadaCliente
+Evento <|-up- ClienteTentaChamarGarcomParaPedido
+Evento <|-up- GarcomFinalizaAnotacaoPedido
+Evento <|-up- FimPreparoNaEstacao
+Evento <|-down- GarcomLevaPratoParaMesa
+Evento <|-down- ClienteTerminaDeComer
+Evento <|-down- ClienteTentaChamarGarcomParaConta
+Evento <|-down- GarcomFinalizaCobranca
+
+ChegadaCliente .[#1565C0]right.> ClienteTentaChamarGarcomParaPedido : <color:#1565C0>agenda
+ClienteTentaChamarGarcomParaPedido .[#1565C0]right.> GarcomFinalizaAnotacaoPedido : <color:#1565C0>agenda
+GarcomFinalizaAnotacaoPedido .[#1565C0]right.> FimPreparoNaEstacao : <color:#1565C0>agenda
+FimPreparoNaEstacao .[#1565C0].> GarcomLevaPratoParaMesa : <color:#1565C0>prato na bancada
+GarcomLevaPratoParaMesa .[#1565C0]left.> ClienteTerminaDeComer : <color:#1565C0>agenda
+ClienteTerminaDeComer .[#1565C0]left.> ClienteTentaChamarGarcomParaConta : <color:#1565C0>agenda
+ClienteTentaChamarGarcomParaConta .[#1565C0]left.> GarcomFinalizaCobranca : <color:#1565C0>agenda
+
+legend bottom right
+  **Legenda**
+  Seta com triângulo vazio: herança
+  Seta simples: associação
+  <color:#1565C0>Azul tracejada</color>: evento agenda outro evento
+endlegend
+@enduml
