@@ -29,14 +29,6 @@ export class GeradorCongruencial implements GeradorAleatorio {
         return this.avancar() % limite;
     }
 
-    proximoInteiroEntre(min: number, max: number): number {
-        if (!Number.isInteger(min) || !Number.isInteger(max) || max < min) {
-            throw new Error(`Faixa inválida: [${min}, ${max}]`);
-        }
-
-        return min + this.proximoInteiro(max - min + 1);
-    }
-
     // O estado vai de 1 até 2147483646, então o resultado fica sempre entre 0 e 1 (sem tocar nos extremos).
     proximoDecimal(): number {
         return this.avancar() / 2147483647;

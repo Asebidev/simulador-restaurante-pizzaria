@@ -19,16 +19,17 @@ Os parâmetros da simulação (semente, mesas, garçons, cozinha e cardápio) po
 ## Interface gráfica (visão de cima)
 
 ```bash
+npm install       # só na primeira vez
 npm run ui        # gera ui/simularest.js a partir do Core (rode de novo se mudar algo em src/)
 ```
 
 Depois é só abrir **`ui/index.html`** no navegador (computador/notebook; clique duas vezes no arquivo).
-O `ui/simularest.js` já vem gerado, então para só ver a tela não precisa nem do `npm run ui`.
+O `ui/simularest.js` não fica no Git (é um arquivo gerado), então rode `npm run ui` antes de abrir a tela.
 
 A tela usa o **mesmo Core** do terminal e os mesmos JSONs (`configuracao.json`, `cenarios/cenarioA.json`, `cenarios/cenarioB.json`):
 
 - `ui/src/nucleo.ts`: ponte entre o Core e a tela (vira `ui/simularest.js`).
-- `src/observadores/ObservadorTela.ts`: Observer que entrega "fotos" (`SnapshotRestaurante`) só com dados simples. A tela nunca recebe o `Restaurante` nem o `Simulador`, então não consegue alterar o Core.
+- `ui/index.html` (`criarObservadorTela`): Observer em JavaScript que lê a simulação e entrega ao `tela.js` "fotos" só com dados simples. Ele usa apenas os `get`, então não altera o Core.
 - `src/metricas/ColetorMetricas.ts` + `Relatorio.ts`: Observer das métricas. Alimenta o Placar, a Cozinha e a janela final da tela e também o relatório impresso no terminal.
 - `ui/tela.js`: só desenha (canvas) e controla Play/Pausa/velocidade.
 - `npm run ui:tipos` confere os tipos do código da ponte.

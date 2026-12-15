@@ -89,10 +89,6 @@ export class Simulador {
         return this.finalizada;
     }
 
-    public getTempoAtual(): number {
-        return this.maquina.getTempoAtual();
-    }
-
     // Eventos agendados (cópia, só para leitura). A tela usa para saber o que cada garçom está fazendo.
     public getEventosPendentes(): Evento[] {
         return this.maquina.getEventosPendentes();
@@ -112,18 +108,15 @@ export class Simulador {
         }
         this.finalizada = true;
         this.maquina.encerrar();
-        this.avisarFimDaSimulacao();
-    }
 
-    private avisarEventoOcorrido(evento: Evento): void {
-        for (let i = 0; i < this.observadores.length; i++) {
-            this.observadores[i].aoOcorrerEvento(evento, this.maquina.getTempoAtual());
+        for (let observador of this.observadores) {
+            observador.aoFinalizarSimulacao(this.maquina.getTempoAtual());
         }
     }
 
-    private avisarFimDaSimulacao(): void {
-        for (let i = 0; i < this.observadores.length; i++) {
-            this.observadores[i].aoFinalizarSimulacao(this.maquina.getTempoAtual());
+    private avisarEventoOcorrido(evento: Evento): void {
+        for (let observador of this.observadores) {
+            observador.aoOcorrerEvento(evento, this.maquina.getTempoAtual());
         }
     }
 
@@ -131,8 +124,7 @@ export class Simulador {
         let salao = new Salao(configuracao.salao.quantidadeMesas);
 
         let estacoes: Estacao[] = [];
-        for (let i = 0; i < configuracao.cozinha.estacoes.length; i++) {
-            let e = configuracao.cozinha.estacoes[i];
+        for (let e of configuracao.cozinha.estacoes) {
             estacoes.push(new Estacao(e.id, e.nome, e.vagas));
         }
         let cozinha = new Cozinha(estacoes);
@@ -148,14 +140,11 @@ export class Simulador {
     private montarCardapio(configuracao: Configuracao): Cardapio {
         let pratos: Prato[] = [];
 
-        for (let i = 0; i < configuracao.cardapio.length; i++) {
-            let p = configuracao.cardapio[i];
-
+        for (let p of configuracao.cardapio) {
             let etapas: EtapaPreparo[] = [];
-            for (let j = 0; j < p.etapas.length; j++) {
-                etapas.push(new EtapaPreparo(p.etapas[j].estacaoId, p.etapas[j].duracaoMinutos));
+            for (let e of p.etapas) {
+                etapas.push(new EtapaPreparo(e.estacaoId, e.duracaoMinutos));
             }
-
             pratos.push(new Prato(p.id, p.nome, p.probabilidade, etapas));
         }
 

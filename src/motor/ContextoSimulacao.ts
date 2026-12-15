@@ -54,7 +54,7 @@ export class ContextoSimulacao {
     // Semente própria de cada chegada, usada depois no sorteio do consumo.
     public sortearSementeConsumo(): number {
         // A multiplicação embaralha o número, para o consumo não repetir o sorteio seguinte (a próxima chegada).
-        const sorteio = this.aleatorio.proximoInteiro(2147483646) + 1;
+        let sorteio = this.aleatorio.proximoInteiro(2147483646) + 1;
         return (sorteio * 48271) % 2147483647;
     }
 

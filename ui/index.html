@@ -108,8 +108,9 @@
   <section class="caixa painel" role="dialog" aria-modal="true" aria-labelledby="cTit">
     <h2 id="cTit" class="wiggle">Gerar nova simulação?</h2>
     <p>Tem certeza de que quer gerar uma nova simulação? A simulação atual será perdida.</p>
-    <label class="campo">Semente <input id="semente" type="text" inputmode="numeric" maxlength="10" placeholder="digite uma semente"></label>
-    <p class="dica">Se você não preencher a semente, o simulador vai gerar a simulação com uma semente aleatória.</p>
+        <label class="campo">Semente <input id="semente" type="text" inputmode="numeric" maxlength="10" placeholder="digite uma semente" oninput="conferirSemente()" onfocus="conferirSemente()"></label>
+        <p id="avisoSemente" class="dica" role="alert" style="color:#c00000;font-weight:700" hidden>Você passou do valor máximo (2147483646).</p>
+    <p class="dica">Se você não preencher a semente, o simulador vai gerar a simulação com uma semente aleatória. O valor máximo é 2147483646.</p>
     <div class="botoes"><button id="cCancela" type="button">Cancelar</button><button id="cOk" type="button">Gerar nova simulação</button></div>
   </section>
 </div>
@@ -169,6 +170,180 @@
 <!-- Sprites (edite ui/sprites.js), núcleo compilado (npm run ui) e a tela -->
 <script src="sprites.js"></script>
 <script src="simularest.js"></script>
+<!-- Observer da tela: só LÊ a simulação (usa apenas os "get") e monta a foto que o tela.js desenha -->
+<script>
+function criarObservadorTela(simulador) {
+  let restaurante = simulador.getRestaurante();
+  let ocorrencias = [];   // saídas e perdas que a tela ainda vai animar
+  let log = [];
+  let perdidos = 0;
+
+  function hora(minutos) {
+    let m = Math.floor(minutos);
+    return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+  }
+
+  function dadosPrato(prato) {
+    return { id: prato.id, nome: prato.nome };
+  }
+
+  // Alguns eventos guardam o pedido; os outros guardam o cliente e o prato.
+  function clienteDoEvento(ev) {
+    return ev.pedido ? ev.pedido.cliente : ev.cliente;
+  }
+
+  // Chamado pelo Simulador depois de cada evento.
+  function aoOcorrerEvento(evento, instante) {
+    let nome = evento.constructor.name;
+    let cliente = clienteDoEvento(evento);
+
+    log.push(hora(instante) + " " + nome + (cliente ? " #" + cliente.id : ""));
+
+    if (nome === "ChegadaCliente" && restaurante.getClientesPerdidosPorFaltaDeMesa() > perdidos) {
+      perdidos = restaurante.getClientesPerdidosPorFaltaDeMesa();
+      ocorrencias.push({ tipo: "perdido", clienteId: null, irritado: false });
+    }
+    if (nome === "ClienteTentaChamarGarcomParaPedido" && cliente.desistiu) {
+      ocorrencias.push({ tipo: "desistiu", clienteId: cliente.id, irritado: false });
+    }
+    if (nome === "GarcomFinalizaCobranca") {
+      ocorrencias.push({ tipo: "saiu", clienteId: cliente.id, irritado: cliente.ficouIrritado });
+    }
+  }
+
+  function aoFinalizarSimulacao(instante) {
+    log.push(hora(instante) + " FimDaSimulacao");
+  }
+
+  // O cliente não guarda o prato: ele está num evento agendado, numa fila ou na bancada.
+  function pratoDoCliente(id, pendentes) {
+    for (let ev of pendentes) {
+      let cliente = clienteDoEvento(ev);
+      if (cliente && cliente.id === id) {
+        return dadosPrato(ev.pedido ? ev.pedido.prato : ev.prato);
+      }
+    }
+    let pedidos = restaurante.getCozinha().getPratosNaBancada().slice();
+    for (let estacao of restaurante.getCozinha().getEstacoes()) {
+      pedidos.push(...estacao.getPedidosNaFila());
+    }
+    for (let pedido of pedidos) {
+      if (pedido.cliente.id === id) {
+        return dadosPrato(pedido.prato);
+      }
+    }
+    return null;
+  }
+
+  function dadosMesa(mesa, pendentes) {
+    let c = mesa.getCliente();
+    let cliente = null;
+    if (c !== null) {
+      cliente = {
+        id: c.id,
+        estado: SimulaRestNucleo.EstadoCliente[c.getEstado()],
+        tentativas: c.getTentativas(),
+        irritado: c.ficouIrritado,
+        desistiu: c.desistiu,
+        prato: pratoDoCliente(c.id, pendentes)
+      };
+    }
+    return { numero: mesa.numero, livre: mesa.estaLivre(), cliente: cliente };
+  }
+
+  // Cada garçom ocupado tem um evento agendado que diz o que ele está fazendo.
+  function dadosGarcom(garcom, pendentes) {
+    let dados = { id: garcom.id, livre: garcom.estaLivre(), tarefa: null, mesa: null, inicio: 0, duracao: 0, prato: null };
+    let equipe = simulador.getConfiguracao().equipe;
+
+    for (let ev of pendentes) {
+      if (ev.garcom !== garcom) {
+        continue;
+      }
+      let nome = ev.constructor.name;
+      if (nome === "GarcomFinalizaAnotacaoPedido") {
+        dados.tarefa = "anotando";
+        dados.mesa = ev.mesa.numero;
+        dados.duracao = equipe.tempoAnotarPedidoMinutos;
+      } else if (nome === "GarcomFinalizaCobranca") {
+        dados.tarefa = "cobrando";
+        dados.mesa = ev.pedido.mesa.numero;
+        dados.duracao = equipe.tempoCobrarContaMinutos;
+      } else if (nome === "GarcomLevaPratoParaMesa") {
+        dados.tarefa = "levando";
+        dados.mesa = ev.pedido.mesa.numero;
+        dados.duracao = equipe.tempoLevarPratoMinutos;
+        dados.prato = dadosPrato(ev.pedido.prato);
+      }
+      dados.inicio = ev.getTempoEvento() - dados.duracao;
+    }
+    return dados;
+  }
+
+  function dadosEstacao(estacao, pendentes) {
+    let ocupadas = [];
+    for (let ev of pendentes) {
+      if (ev.constructor.name === "FimPreparoNaEstacao" && ev.pedido.getEtapaAtual().estacaoId === estacao.id) {
+        let duracao = ev.pedido.getEtapaAtual().duracaoMinutos;
+        ocupadas.push({ prato: dadosPrato(ev.pedido.prato), inicio: ev.getTempoEvento() - duracao, duracao: duracao });
+      }
+    }
+    let fila = [];
+    for (let pedido of estacao.getPedidosNaFila()) {
+      fila.push(dadosPrato(pedido.prato));
+    }
+    return { id: estacao.id, nome: estacao.nome, capacidade: estacao.capacidade, ocupadas: ocupadas, fila: fila };
+  }
+
+  // Monta a foto do restaurante agora.
+  function capturar(instante) {
+    let pendentes = simulador.getEventosPendentes();
+    let mesas = [];
+    let garcons = [];
+    let estacoes = [];
+    let bancada = [];
+
+    for (let mesa of restaurante.getMesas()) {
+      mesas.push(dadosMesa(mesa, pendentes));
+    }
+    for (let garcom of restaurante.getGarcons()) {
+      garcons.push(dadosGarcom(garcom, pendentes));
+    }
+    for (let estacao of restaurante.getCozinha().getEstacoes()) {
+      estacoes.push(dadosEstacao(estacao, pendentes));
+    }
+    for (let pedido of restaurante.getCozinha().getPratosNaBancada()) {
+      bancada.push(dadosPrato(pedido.prato));
+    }
+
+    let foto = {
+      instante: instante,
+      tempoSimulacao: simulador.getConfiguracao().tempoSimulacaoMinutos,
+      terminou: simulador.terminou(),
+      mesas: mesas,
+      garcons: garcons,
+      estacoes: estacoes,
+      bancada: bancada,
+      ocorrencias: ocorrencias,
+      ultimosEventos: log.slice(-10).reverse()
+    };
+    ocorrencias = [];   // cada ocorrência aparece uma vez só
+    return foto;
+  }
+
+  return { aoOcorrerEvento: aoOcorrerEvento, aoFinalizarSimulacao: aoFinalizarSimulacao, capturar: capturar };
+}
+</script>
+
+<script>
+// Bloqueia o botão e mostra o aviso quando a semente passa do máximo
+function conferirSemente() {
+  let passou = Number(document.getElementById("semente").value) > 2147483646;
+  document.getElementById("cOk").disabled = passou;
+  document.getElementById("avisoSemente").hidden = !passou;
+}
+</script>
+
 <script src="tela.js"></script>
 </body>
 </html>
