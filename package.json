@@ -8,7 +8,6 @@
     "cenarioA": "ts-node src/main.ts cenarios/cenarioA.json",
     "cenarioB": "ts-node src/main.ts cenarios/cenarioB.json",
     "lint": "eslint src",
-    "web": "node servidor.js",
     "ui": "esbuild ui/src/nucleo.ts --bundle --format=iife --global-name=SimulaRestNucleo --keep-names --target=es2022 --alias:fs=./ui/src/fs-vazio.ts --outfile=ui/simularest.js",
     "ui:tipos": "tsc -p ui/tsconfig.json"
   },
